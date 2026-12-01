@@ -86,7 +86,8 @@ dialog [hidden] {display:none}
   <select id="entry-sort" autocomplete="off">
     <option value="random">ランダム</option>
     <option value="category">種類別</option>
-    <option value="registration">登録順</option>
+    <option value="registration-newest">登録順（新しい順）</option>
+    <option value="registration">登録順（古い順）</option>
     <option value="name">名前順</option>
   </select>
 </div>
@@ -651,6 +652,9 @@ function sortRows() {
   switch (sortSelect.value) {
     case 'category':
       rows.sort((a, b) => Number(a.dataset.category) - Number(b.dataset.category) || compareRegistration(a, b));
+      break;
+    case 'registration-newest':
+      rows.sort((a, b) => compareRegistration(b, a));
       break;
     case 'registration':
       rows.sort(compareRegistration);
