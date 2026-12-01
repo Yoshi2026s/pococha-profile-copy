@@ -17,17 +17,20 @@ h1 span {white-space:nowrap}
 .search {margin:16px 0}
 .search label {display:block;font-weight:bold;margin-bottom:6px}
 .search-controls {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.search input {width:100%;min-height:48px;padding:10px;border:1px solid #a9a1bc;border-radius:9px;font:16px system-ui}
+.search input,.sort-controls select {width:100%;min-height:48px;padding:10px;border:1px solid #a9a1bc;border-radius:9px;font:16px system-ui;color:#171326;background:#fff}
 .search input::-webkit-search-cancel-button {display:none}
 .search button {padding:0 12px}
 .search button:disabled {opacity:.55;cursor:default}
 #search-status {margin:8px 0 0}
+.sort-controls {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:12px 0}
+.sort-controls label {font-weight:bold}
+.entry-category {margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid #555970;color:#dfd2ff;font-size:14px;font-weight:bold}
 ol {padding:0;list-style:none}
 li {padding:12px;margin-bottom:12px;background:#22263a;border-radius:12px}
 h2 {font-size:17px;overflow-wrap:anywhere;margin:0 0 8px}
 .actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 button {min-height:48px;border:0;border-radius:9px;background:#e2daff;color:#241439;font:bold 15px system-ui;cursor:pointer}
-button:focus-visible,summary:focus-visible,[tabindex]:focus-visible {outline:2px solid #fff;outline-offset:2px}
+button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible {outline:2px solid #fff;outline-offset:2px}
 summary {min-height:48px;display:flex;align-items:center;cursor:pointer;color:#ddd8ee}
 summary::before {content:"▸";margin-right:8px}
 details[open] summary::before {content:"▾"}
@@ -77,6 +80,15 @@ dialog [hidden] {display:none}
     <button id="search-clear" type="button" disabled>クリア</button>
   </div>
   <p id="search-status" class="note" role="status"></p>
+</div>
+<div class="sort-controls">
+  <label for="entry-sort">並び順</label>
+  <select id="entry-sort" autocomplete="off">
+    <option value="random">ランダム</option>
+    <option value="category">種類別</option>
+    <option value="registration">登録順</option>
+    <option value="name">名前順</option>
+  </select>
 </div>
 <ol id="names"></ol>
 <dialog id="icon-dialog" aria-labelledby="icon-title">
@@ -224,6 +236,60 @@ const entries = [
 ];
 
 const icons = ["01-ハンマーひより.png", "02-白線の友子.png", "03-うら声の祖母.png", "04-&ツインベル.png", "05-teru^3.png", "06-画鋲ひとつ.png", "07-栗田の湯加減.png", "08-豆皿マンボ.png", "09-空箱のノドカ.png", "10-FJORD－かな.png", "11-よもぎ急須。.png", "12-kaθe.png", "13-栞ではなく付箋.png", "14-ぽっかり筒井.png", "15-ゆめみ業務録.png", "16-朝青まわり.png", "17-MISOJI_3℃.png", "18-紺野キッズ席.png", "19-オゾン伯母.png", "20-への字ジャム.png", "21-赤ワインの栓ぬき代行.png", "22-吠えないバン.png", "23-ほねまで鉛筆.png", "24-レンチ半月.png", "25-月見課77.png", "26-月額ネコ代.png", "27-Miss北極星.png", "28-ナカミー散髪前.png", "29-Oyogu_M31.png", "30-夢中パンタグラフ.png", "31-産直リズ.png", "32-ビス子。締め直し中.png", "33-じぶんの字幕係.png", "34-麻のオクト.png", "35-春雷のかけら.png", "36-つま先総務.png", "37-ちぎり天パパ.png", "38-島瀬、蓄音機休業中.png", "39-無限エスカ.png", "40-うたたねメンテ班.png", "41-眠いドットちゃん.png", "42-12号の鳴砂.png", "43-春のエンジン.png", "44-〇円ドリーマー.png", "45-SWAN♂.png", "46-ぴた。○秒.png", "47-ギザ歯もちょ.png", "48-三度寝ルーペ.png", "49-南南東のピン子.png", "50-海底0.5m.png", "51-mumuko..png", "52-BUNNY軍曹.png", "53-ゴムの木🐸.png", "54-わさび少佐Δ.png", "55-宮原のブザー.png", "56-西口のロバ.png", "57-ゆびさきスケボ.png", "58-アラキ040.png", "59-湯柱ゴジ（琥次）.png", "60-巳ノ宵.png", "61-けん爺の工具箱.png", "62-水無瀬、再計算中.png", "63-檸檬九号室.png", "64-藤の庭86.png", "65-HIGE3.png", "66-川原サンダル.png", "67-ユカ、山にいます.png", "68-rara×乱調.png", "69-六花トレモロ.png", "70-雨衣 － AMAI.png", "71-遠い電波 － みぞれ.png", "72-押忍マカロン.png", "73-飴玉アフロ堂.png", "74-moyuP.png", "75-空耳セマ.png", "76-RX-おひる王.png", "77-砂場ナンバー404.png", "78-きりん郵便局長.png", "79-NEON深夜便.png", "80-8月の半券.png", "81-sono.png", "82-ゆらり本気。.png", "83-木曜レプタイル.png", "84-むぎちゃ法師.png", "85-矢吹ハトメ.png", "86-黒崎ピンズ倶楽部.png", "87-樋口式仮眠.png", "88-Q5.png", "89-臼井メロ.png", "90-蚤の六郎.png", "91-めくる砂糖.png", "92-さば味噌は月曜.png", "93-柏木の赤丸.png", "94-せりな 19－03.png", "95-ライム姐.png", "96-トトトの8bit.png", "97-塩麹は欠席.png", "98-Cider_相沢.png", "99-パンダ（留守）.png", "100-弥勒ノ椅子.png", "101-海斗.png", "102-草木まんじゅう.png", "103-高専ダゴ.png", "104-海斗0328.png", "105-ドンキー.png", "106-有明の月.png", "107-コスモス.png", "108-大レックス.png"];
+
+// Use the same registration numbers as the image and edit keys.
+const categoryGroups = [
+  ["自己紹介", [101]],
+  ["ひとこと日記", [12, 31, 39, 70, 99, 102, 104, 106, 107]],
+  ["豆知識", [1, 44, 49, 53, 69]],
+  ["なぞなぞ", [16, 26, 33, 92, 100]],
+  ["クイズ", [15, 27, 50, 56, 87]],
+  ["俳句", [10, 19, 35, 66, 73]],
+  ["川柳", [17, 23, 52, 68, 95]],
+  ["四字熟語", [8, 14, 57, 78, 79]],
+  ["小学生風作文", [5, 11, 18, 77, 91]],
+  ["短編小説", [51, 63, 67, 75, 93]],
+  ["短編物語", [25, 34, 40, 43, 96, 105, 108]],
+  ["都市伝説", [21, 29, 55, 80, 85]],
+  ["架空の推し", [3, 64, 81, 83, 98]],
+  ["告白", [7, 30, 37, 42, 82]],
+  ["アメリカンジョーク", [45, 65, 74, 94, 97]],
+  ["一発ギャグ", [22, 38, 41, 46, 62]],
+  ["すべらない話", [24, 59, 76, 84, 89, 103]],
+  ["二人芝居", [2, 13, 20, 28, 61]],
+  ["チャット", [6, 58, 60, 86, 90]],
+  ["実況放送", [4, 9, 32, 36, 88]],
+  ["架空広告", [47, 48, 54, 71, 72]],
+];
+const categoryByNumber = new Map(categoryGroups.flatMap(([label, numbers], order) =>
+  numbers.map(number => [number, {label, order}])));
+
+// Readings for built-in names whose written form does not collate by sound.
+const nameReadings = {
+  1: 'はんまーひより', 2: 'はくせんのともこ', 3: 'うらごえのそぼ', 4: 'ついんべる', 5: 'てる3',
+  6: 'がびょうひとつ', 7: 'くりたのゆかげん', 8: 'まめざらまんぼ', 9: 'からばこののどか', 10: 'ふぃよるどかな',
+  11: 'よもぎきゅうす', 12: 'かて', 13: 'しおりではなくふせん', 14: 'ぽっかりつつい', 15: 'ゆめみぎょうむろく',
+  16: 'あさあおまわり', 17: 'みそじ3ど', 18: 'こんのきっずせき', 19: 'おぞんおば', 20: 'へのじじゃむ',
+  21: 'あかわいんのせんぬきだいこう', 22: 'ほえないばん', 23: 'ほねまでえんぴつ', 24: 'れんちはんげつ', 25: 'つきみか77',
+  26: 'げつがくねこだい', 27: 'みすほっきょくせい', 28: 'なかみーさんぱつまえ', 29: 'およぐえむさんいち', 30: 'むちゅうぱんたぐらふ',
+  31: 'さんちょくりず', 32: 'びすこしめなおしちゅう', 33: 'じぶんのじまくがかり', 34: 'あさのおくと', 35: 'しゅんらいのかけら',
+  36: 'つまさきそうむ', 37: 'ちぎりてんぱぱ', 38: 'しませちくおんききゅうぎょうちゅう', 39: 'むげんえすか', 40: 'うたたねめんてはん',
+  41: 'ねむいどっとちゃん', 42: 'じゅうにごうのなきすな', 43: 'はるのえんじん', 44: 'ぜろえんどりーまー', 45: 'すわん',
+  46: 'ぴたぜろびょう', 47: 'ぎざばもちょ', 48: 'さんどねるーぺ', 49: 'なんなんとうのぴんこ', 50: 'かいていれいてんごめーとる',
+  51: 'むむこ', 52: 'ばにーぐんそう', 53: 'ごむのき', 54: 'わさびしょうさでるた', 55: 'みやはらのぶざー',
+  56: 'にしぐちのろば', 58: 'あらき040', 59: 'ゆばしらごじ', 60: 'みのよい',
+  61: 'けんじいのこうぐばこ', 62: 'みなせさいけいさんちゅう', 63: 'れもんきゅうごうしつ', 64: 'ふじのにわ86', 65: 'ひげさん',
+  66: 'かわらさんだる', 67: 'ゆかやまにいます', 68: 'らららんちょう', 69: 'りっかとれもろ', 70: 'あまい',
+  71: 'とおいでんぱみぞれ', 72: 'おすまかろん', 73: 'あめだまあふろどう', 74: 'もゆぴー', 75: 'そらみみせま',
+  76: 'あーるえっくすおひるおう', 77: 'すなばなんばー404', 78: 'きりんゆうびんきょくちょう', 79: 'ねおんしんやびん', 80: 'はちがつのはんけん',
+  81: 'その', 82: 'ゆらりほんき', 83: 'もくようれぷたいる', 84: 'むぎちゃほうし', 85: 'やぶきはとめ',
+  86: 'くろさきぴんずくらぶ', 87: 'ひぐちしきかみん', 88: 'きゅーふぁいぶ', 89: 'うすいめろ', 90: 'のみのろくろう',
+  91: 'めくるさとう', 92: 'さばみそはげつよう', 93: 'かしわぎのあかまる', 95: 'らいむねえ',
+  96: 'とととのはちびっと', 97: 'しおこうじはけっせき', 98: 'さいだーあいざわ', 99: 'ぱんだるす', 100: 'みろくのいす',
+  101: 'かいと', 102: 'くさきまんじゅう', 103: 'こうせんだご', 104: 'かいと0328', 106: 'ありあけのつき',
+  108: 'だいれっくす',
+};
+
 const iconDialog = document.getElementById('icon-dialog');
 const iconTitle = document.getElementById('icon-title');
 const iconPreview = document.getElementById('icon-preview');
@@ -284,6 +350,9 @@ const list = document.getElementById('names');
 const searchInput = document.getElementById('entry-search');
 const searchClear = document.getElementById('search-clear');
 const searchStatus = document.getElementById('search-status');
+const sortSelect = document.getElementById('entry-sort');
+const sortStorageKey = 'pococha-profile-copy:sort:v1';
+const nameCollator = new Intl.Collator('ja', {numeric: true});
 const manualCopyDialog = document.getElementById('manual-copy-dialog');
 const manualCopyText = document.getElementById('manual-copy-text');
 const editDialog = document.getElementById('edit-dialog');
@@ -302,10 +371,17 @@ function searchKey(value) {
 function filterEntries() {
   const query = searchKey(searchInput.value).trim();
   const terms = query ? query.split(/\s+/) : [];
+  const showCategories = sortSelect.value === 'category';
+  let previousCategory;
   let matches = 0;
   for (const row of list.children) {
     row.hidden = !terms.every(term => row.dataset.search.includes(term));
-    if (!row.hidden) matches++;
+    const category = row.dataset.category;
+    row.firstElementChild.hidden = !showCategories || row.hidden || category === previousCategory;
+    if (!row.hidden) {
+      matches++;
+      previousCategory = category;
+    }
   }
   searchStatus.textContent = matches ? matches + '件の文例' : '一致する文例がありません。別の言葉でお試しください。';
   searchClear.disabled = !searchInput.value;
@@ -364,13 +440,15 @@ document.getElementById('edit-form').addEventListener('submit', event => {
     panel.open = previousPanels[panelIndex].open;
   });
   row.replaceWith(updated);
+  const nameChanged = sortSelect.value === 'name' && name !== original[0];
+  if (nameChanged) sortRows();
   filterEntries();
   const searchCleared = updated.hidden;
   if (searchCleared) {
     searchInput.value = '';
     filterEntries();
   }
-  updated.querySelector('.edit-button').focus({preventScroll:!searchCleared});
+  updated.querySelector('.edit-button').focus({preventScroll: !searchCleared && !nameChanged});
   updated.querySelector('.copy-status').textContent = searchCleared
     ? '変更を保存しました。編集した文例を表示するため、検索を解除しました。'
     : '変更を保存しました';
@@ -492,6 +570,16 @@ function buildRow(index) {
   const answerStart = profile.indexOf('\n【解答】\n');
   const question = answerStart < 0 ? profile : profile.slice(0, answerStart + 1);
   const row = document.createElement('li');
+  const category = categoryByNumber.get(Number(number));
+  row.dataset.number = number;
+  row.dataset.category = category?.order ?? categoryGroups.length;
+  const originalName = entries[index][0];
+  const reading = name === originalName ? nameReadings[Number(number)] : undefined;
+  row.dataset.name = searchKey(reading ?? name);
+  const categoryLabel = document.createElement('p');
+  categoryLabel.className = 'entry-category';
+  categoryLabel.textContent = category?.label ?? 'その他';
+  categoryLabel.hidden = true;
   row.dataset.search = searchKey([number, name, entries[index][0], question.trimEnd(), familyName, familyDescription,
     corePerk].join('\n'));
   const title = document.createElement('h2');
@@ -545,7 +633,7 @@ function buildRow(index) {
     editError.textContent = '';
     editDialog.showModal();
   });
-  row.append(header, actions, feedback, details, buildFamilyDetails(name, familyName, familyDescription, corePerk, number), edit);
+  row.append(categoryLabel, header, actions, feedback, details, buildFamilyDetails(name, familyName, familyDescription, corePerk, number), edit);
   return row;
 }
 
@@ -557,24 +645,52 @@ function shuffle(items) {
   return items;
 }
 
-function reshuffleList() {
+function sortRows() {
+  const rows = [...list.children];
+  const compareRegistration = (a, b) => Number(a.dataset.number) - Number(b.dataset.number);
+  switch (sortSelect.value) {
+    case 'category':
+      rows.sort((a, b) => Number(a.dataset.category) - Number(b.dataset.category) || compareRegistration(a, b));
+      break;
+    case 'registration':
+      rows.sort(compareRegistration);
+      break;
+    case 'name':
+      rows.sort((a, b) => nameCollator.compare(a.dataset.name, b.dataset.name) || compareRegistration(a, b));
+      break;
+    default:
+      shuffle(rows);
+  }
   const focused = document.activeElement;
-  list.append(...shuffle([...list.children]));
+  list.append(...rows);
   if (list.contains(focused)) focused.focus({preventScroll: true});
 }
 
-const initialOrder = shuffle(entries.map((_, index) => index));
-list.append(...initialOrder.map(buildRow));
+try {
+  const saved = localStorage.getItem(sortStorageKey);
+  if ([...sortSelect.options].some(option => option.value === saved)) sortSelect.value = saved;
+} catch {}
+
+sortSelect.addEventListener('change', () => {
+  sortRows();
+  filterEntries();
+  try {
+    localStorage.setItem(sortStorageKey, sortSelect.value);
+  } catch {}
+});
+
+list.append(...entries.map((_, index) => buildRow(index)));
+sortRows();
 filterEntries();
 
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (standalone) {
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') reshuffleList();
+    if (document.visibilityState === 'visible' && sortSelect.value === 'random') sortRows();
   });
 } else {
   window.addEventListener('pageshow', event => {
-    if (event.persisted) reshuffleList();
+    if (event.persisted && sortSelect.value === 'random') sortRows();
   });
 }
 </script>
