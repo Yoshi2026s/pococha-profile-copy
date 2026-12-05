@@ -68,8 +68,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       blocks: [
         {key: 'title', title: true, x: 152, y: 234, w: 488, h: 72, size: 76, icon: '🍁', endIcon: '🍁'},
         {...thanksBlock, icon: '🍵'},
-        {key: 'meter', lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 185, y: 385, w: 608, h: 80, size: 51, icon: '🌄'},
-        {key: 'box', lines: ['どなたでもボックス開封歓迎！'], x: 158, y: 470, w: 642, h: 52, size: 48, icon: '🎐'},
+        {key: 'box', lines: ['どなたでもボックス開封歓迎！'], x: 158, y: 385, w: 642, h: 52, size: 48, icon: '🎐'},
+        {key: 'meter', lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 185, y: 442, w: 608, h: 80, size: 51, icon: '🌄'},
         {key: 'comments', lines: ['コメントへの返信は', '作業中のためできません'], x: 172, y: 527, w: 634, h: 80, size: 50, icon: '🍂'}
       ]
     }],
