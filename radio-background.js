@@ -83,6 +83,10 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const artwork = new Map();
   const shownTreatments = new Map();
   const treatments = ['sign', 'ribbon', 'speech', 'marker', 'rail', 'direct'];
+  const treatmentLabels = {
+    sign: '看板', ribbon: 'リボン', speech: '吹き出し', marker: '行ごとのマーカー',
+    rail: '傍線付き字幕', direct: '縁取り直書き'
+  };
 
   function chooseTreatments(count, previous) {
     // There are three enclosed and three open styles, so four unique picks
@@ -96,6 +100,19 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       choices[count - 1] = available[0];
     }
     return choices;
+  }
+
+  function chooseUnlockedTreatments(previous, fixed) {
+    const reserved = previous.filter((choice, index) => fixed[index]);
+    const available = treatments.filter(choice => !reserved.includes(choice));
+    // The two spare treatments leave eligible choices even at the last slot.
+    return previous.map((choice, index) => {
+      if (fixed[index]) return choice;
+      const eligible = available.filter(option => option !== choice);
+      const selected = eligible[Math.floor(Math.random() * eligible.length)];
+      available.splice(available.indexOf(selected), 1);
+      return selected;
+    });
   }
 
   function loadArtwork(id) {
@@ -414,7 +431,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
 
   const hasRadioBackground = number => designs.has(Number(number));
 
-  async function createRadioBackground(number, receiveOnShown) {
+  async function createRadioBackground(number, receiveOnShown, fixed) {
     const id = Number(number);
     const design = designs.get(id);
     if (!design) throw new Error('Radio background unavailable');
@@ -426,13 +443,18 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     if (!ctx) throw new Error('Canvas unavailable');
     const image = await loadArtwork(id);
     ctx.drawImage(image, 0, 0, width, height);
-    const choices = chooseTreatments(design.blocks.length, shownTreatments.get(id));
+    const previous = shownTreatments.get(id);
+    const choices = fixed && previous ? chooseUnlockedTreatments(previous, fixed)
+      : chooseTreatments(design.blocks.length, previous);
     for (const [index, block] of design.blocks.entries()) drawBlock(ctx, design, block, choices[index]);
 
     const png = await new Promise((resolve, reject) => {
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png');
     });
-    receiveOnShown?.(() => shownTreatments.set(id, choices));
+    receiveOnShown?.(() => shownTreatments.set(id, choices), design.blocks.map((block, index) => ({
+      text: block.title ? titleText : block.lines.join(''),
+      treatment: treatmentLabels[choices[index]]
+    })));
     return URL.createObjectURL(png);
   }
 
