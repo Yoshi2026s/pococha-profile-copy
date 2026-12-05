@@ -78,11 +78,11 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#273b68', middle: '#151834', bottom: '#090824', edge: '#5aefff', ink: '#deebff', shade: '#45a0ff88'},
       title: {top: '#373d63', middle: '#202442', bottom: '#090c2b', edge: '#d9ff4d', ink: '#e7ff89', shade: '#a5eb4ca0'},
       blocks: [
-        {key: 'box', lines: ['ボックス開封OK！'], x: 170, y: 234, w: 475, h: 61, size: 46, icon: '💎'},
-        {key: 'title', title: true, x: 145, y: 302, w: 508, h: 69, size: 80, icon: '🎧', tilt: -1},
-        {...thanksBlock, y: 377, icon: '🙌'},
-        {key: 'meter', lines: ['E帯限定で', 'メーターやります'], x: 139, y: 441, w: 658, h: 80, size: 61, icon: '⚡', edge: '#d9ff4d'},
-        {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 192, y: 527, w: 628, h: 80, size: 57, icon: '🔇', edge: '#dba0ff'}
+        {key: 'title', title: true, x: 145, y: 234, w: 508, h: 69, size: 80, icon: '🎧', tilt: -1},
+        {...thanksBlock, icon: '🙌'},
+        {key: 'box', lines: ['ボックス開封OK！'], x: 170, y: 383, w: 475, h: 61, size: 46, icon: '💎'},
+        {key: 'meter', lines: ['E帯限定で', 'メーターやります'], x: 139, y: 447, w: 658, h: 80, size: 61, icon: '⚡', edge: '#d9ff4d'},
+        {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 192, y: 529, w: 628, h: 80, size: 57, icon: '🔇', edge: '#dba0ff'}
       ]
     }]
   ]);
