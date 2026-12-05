@@ -4,6 +4,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const width = 1080;
   const height = 1920;
   const titleText = 'ボイス認証枠';
+  const thanksLines = ['いつもありがとうございます。'];
 
   const mincho = '"Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif';
   const gothic = '"Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif';
@@ -39,10 +40,11 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#3b2a1b', middle: '#29231b', bottom: '#161916', edge: '#d3a56b', ink: '#f8e5be', shade: '#220c07aa'},
       title: {top: '#69502c', middle: '#36271c', bottom: '#171612', edge: '#e9b76b', ink: '#f8db95', shade: '#2f160cc7'},
       blocks: [
-        {key: 'title', title: true, x: 142, y: 244, w: 501, h: 84, size: 70, icon: '🎙️'},
-        {key: 'box', lines: ['ボックス開封はご自由に'], x: 162, y: 337, w: 552, h: 62, size: 47, icon: '🎁'},
-        {key: 'meter', lines: ['E帯にいる間だけ', 'メーターをやっています'], x: 142, y: 408, w: 572, h: 92, size: 49, icon: '📻'},
-        {key: 'comments', lines: ['作業中のためコメントに', '対応できません'], x: 148, y: 510, w: 592, h: 92, size: 48, icon: '☕'}
+        {key: 'title', title: true, x: 142, y: 234, w: 501, h: 72, size: 70, icon: '🎙️'},
+        {key: 'box', lines: ['ボックス開封はご自由に'], x: 162, y: 323, w: 552, h: 52, size: 47, icon: '🎁'},
+        {key: 'meter', lines: ['E帯にいる間だけ', 'メーターをやっています'], x: 142, y: 381, w: 572, h: 80, size: 49, icon: '📻'},
+        {key: 'comments', lines: ['作業中のためコメントに', '対応できません'], x: 148, y: 467, w: 592, h: 80, size: 48, icon: '☕'},
+        {key: 'thanks', lines: thanksLines, x: 154, y: 553, w: 653, h: 54, size: 43, icon: '✨'}
       ]
     }],
     [162, {
@@ -50,10 +52,11 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#fffaff', middle: '#fce8f4', bottom: '#f1d0ec', edge: '#dc98c8', ink: '#62244f', shade: '#91558394'},
       title: {top: '#fffafc', middle: '#ffd9ed', bottom: '#f8abdb', edge: '#eb92c0', ink: '#791850', shade: '#a0467ea1'},
       blocks: [
-        {key: 'title', title: true, x: 148, y: 240, w: 493, h: 82, size: 71, icon: '💖', endIcon: '🌸', tilt: -0.6},
-        {key: 'box', lines: ['ボックス、開けていいよ！'], x: 170, y: 338, w: 622, h: 60, size: 52, icon: '🍓', tilt: 0.5},
-        {key: 'comments', lines: ['いま作業中だから', 'コメントには返せないよ'], x: 146, y: 413, w: 662, h: 85, size: 54, icon: '🐰', tilt: -0.4},
-        {key: 'meter', lines: ['メーターをやるのは', 'E帯のときだけだよ'], x: 192, y: 514, w: 621, h: 84, size: 56, icon: '✨', tilt: 0.5}
+        {key: 'title', title: true, x: 148, y: 234, w: 493, h: 72, size: 71, icon: '💖', endIcon: '🌸', tilt: -0.6},
+        {key: 'box', lines: ['ボックス、開けていいよ！'], x: 170, y: 324, w: 622, h: 51, size: 52, icon: '🍓', tilt: 0.5},
+        {key: 'comments', lines: ['いま作業中だから', 'コメントには返せないよ'], x: 146, y: 381, w: 662, h: 80, size: 54, icon: '🐰', tilt: -0.4},
+        {key: 'meter', lines: ['メーターをやるのは', 'E帯のときだけだよ'], x: 192, y: 467, w: 621, h: 80, size: 56, icon: '✨', tilt: 0.5},
+        {key: 'thanks', lines: thanksLines, x: 160, y: 553, w: 657, h: 54, size: 43, icon: '💗'}
       ]
     }],
     [163, {
@@ -61,10 +64,11 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#183e49', middle: '#15303d', bottom: '#0c202c', edge: '#e19765', ink: '#fff1d6', shade: '#061521d9'},
       title: {top: '#664038', middle: '#462a32', bottom: '#251f2f', edge: '#ffbf89', ink: '#ffe0b9', shade: '#35172db8'},
       blocks: [
-        {key: 'title', title: true, x: 152, y: 242, w: 488, h: 86, size: 76, icon: '🍁', endIcon: '🍁'},
-        {key: 'meter', lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 185, y: 339, w: 608, h: 91, size: 51, icon: '🌄'},
-        {key: 'box', lines: ['どなたでもボックス開封歓迎！'], x: 158, y: 439, w: 642, h: 62, size: 48, icon: '🎐'},
-        {key: 'comments', lines: ['コメントへの返信は', '作業中のためできません'], x: 172, y: 510, w: 634, h: 93, size: 50, icon: '🍂'}
+        {key: 'title', title: true, x: 152, y: 234, w: 488, h: 72, size: 76, icon: '🍁', endIcon: '🍁'},
+        {key: 'meter', lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 185, y: 323, w: 608, h: 80, size: 51, icon: '🌄'},
+        {key: 'box', lines: ['どなたでもボックス開封歓迎！'], x: 158, y: 409, w: 642, h: 52, size: 48, icon: '🎐'},
+        {key: 'comments', lines: ['コメントへの返信は', '作業中のためできません'], x: 172, y: 467, w: 634, h: 80, size: 50, icon: '🍂'},
+        {key: 'thanks', lines: thanksLines, x: 166, y: 553, w: 651, h: 54, size: 43, icon: '🍵'}
       ]
     }],
     [164, {
@@ -72,10 +76,11 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#273b68', middle: '#151834', bottom: '#090824', edge: '#5aefff', ink: '#deebff', shade: '#45a0ff88'},
       title: {top: '#373d63', middle: '#202442', bottom: '#090c2b', edge: '#d9ff4d', ink: '#e7ff89', shade: '#a5eb4ca0'},
       blocks: [
-        {key: 'box', lines: ['ボックス開封OK！'], x: 170, y: 240, w: 475, h: 72, size: 46, icon: '💎'},
-        {key: 'title', title: true, x: 150, y: 331, w: 639, h: 82, size: 80, icon: '🎧', tilt: -1},
-        {key: 'meter', lines: ['E帯限定で', 'メーターやります'], x: 139, y: 428, w: 658, h: 80, size: 61, icon: '⚡', edge: '#d9ff4d'},
-        {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 192, y: 517, w: 628, h: 84, size: 57, icon: '🔇', edge: '#dba0ff'}
+        {key: 'box', lines: ['ボックス開封OK！'], x: 170, y: 234, w: 475, h: 61, size: 46, icon: '💎'},
+        {key: 'title', title: true, x: 145, y: 302, w: 508, h: 69, size: 80, icon: '🎧', tilt: -1},
+        {key: 'meter', lines: ['E帯限定で', 'メーターやります'], x: 139, y: 378, w: 658, h: 80, size: 61, icon: '⚡', edge: '#d9ff4d'},
+        {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 192, y: 465, w: 628, h: 80, size: 57, icon: '🔇', edge: '#dba0ff'},
+        {key: 'thanks', lines: thanksLines, x: 166, y: 552, w: 654, h: 54, size: 43, icon: '🙌'}
       ]
     }]
   ]);
@@ -86,7 +91,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const lockKey = (id, block) => `pococha-profile-copy:radio-locks:v1:${id}:${block.key}`;
   const presetPrefix = id => `pococha-profile-copy:radio-presets:v1:${id}:`;
   const presetNameKey = (id, signature) => `pococha-profile-copy:radio-preset-names:v1:${id}:${signature}`;
-  const presetBlockKeys = ['title', 'box', 'meter', 'comments'];
+  const presetBlockKeys = ['title', 'box', 'meter', 'comments', 'thanks'];
   const enclosedTreatments = ['sign', 'ribbon', 'speech', 'ticket', 'memo'];
   const openTreatments = ['marker', 'rail', 'direct', 'finder', 'underline'];
   const treatments = [...enclosedTreatments, ...openTreatments];
@@ -133,8 +138,9 @@ const {hasRadioBackground, createRadioBackground} = (() => {
 
   function decodePreset(signature, blocks) {
     const saved = signature.split(',');
-    if (saved.length !== presetBlockKeys.length || !saved.every(choice => treatments.includes(choice))) return null;
-    return blocks.map(block => saved[presetBlockKeys.indexOf(block.key)]);
+    const matchesLength = saved.length === presetBlockKeys.length || saved.length === presetBlockKeys.length - 1;
+    if (!matchesLength || !saved.every(choice => treatments.includes(choice))) return null;
+    return blocks.map(block => saved[presetBlockKeys.indexOf(block.key)] ?? null);
   }
 
   function storedPresetTime(key) {
@@ -168,7 +174,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         const choices = decodePreset(signature, blocks);
         const time = storedPresetTime(key);
         if (!choices || !time) continue;
-        const label = choices.map(choice => presetLabels[choice] ?? treatmentLabels[choice]).join('・');
+        const label = choices.filter(Boolean).map(choice => presetLabels[choice] ?? treatmentLabels[choice]).join('・');
         const name = localStorage.getItem(presetNameKey(id, signature)) ?? '';
         entries.push({id: signature, label, name, time});
       }
@@ -182,7 +188,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const key = presetPrefix(id) + signature;
     try {
       if (storedPresetTime(key)) return 'exists';
-      // The numeric entry is published last so old tabs can still read it.
+      // Publish the numeric entry last so an unfinished save stays out of the list.
       writePresetName(id, signature, name);
       try {
         localStorage.setItem(key, String(Date.now()));
@@ -676,10 +682,13 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const isReroll = Boolean(!requested && fixed && previous);
     const locked = isReroll ? previous.map((choice, index) => fixed[index] ? choice : null)
       : restoreLocks(id, design.blocks);
-    const reserved = isReroll && captionIndex !== undefined
-      ? previous.map((choice, index) => index === captionIndex ? locked[index] : choice)
-      : locked;
-    const choices = requested ?? chooseTreatments(reserved, previous);
+    let reserved = locked;
+    if (requested) {
+      reserved = requested.map((choice, index) => choice ?? locked[index]);
+    } else if (isReroll && captionIndex !== undefined) {
+      reserved = previous.map((choice, index) => index === captionIndex ? locked[index] : choice);
+    }
+    const choices = chooseTreatments(reserved, previous);
     for (const [index, block] of design.blocks.entries()) drawBlock(ctx, design, block, choices[index]);
 
     const png = await new Promise((resolve, reject) => {
