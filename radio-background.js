@@ -10,6 +10,25 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const rounded = '"Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic", Meiryo, sans-serif';
   const emojiFont = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 
+  const finishes = {
+    brass: {
+      rim: '#fff0bc', rimShade: '#8b5124', reflection: '#ffd69132', grain: '#ffe5b412',
+      textLight: '#fffef1', outline: '#1b120a', iconBase: '#302214', blur: 9
+    },
+    sticker: {
+      rim: '#ffffff', rimShade: '#eba9d7', reflection: '#ffffffc4',
+      textLight: '#a52b73', outline: '#fffcff', iconBase: '#ffe1f4', blur: 8
+    },
+    banner: {
+      rim: '#ffd8a7', rimShade: '#9c492e', reflection: '#ffcd9f24', grain: '#ffeece0b',
+      textLight: '#fffaf0', outline: '#16232f', iconBase: '#14252e', blur: 7
+    },
+    neon: {
+      rim: '#eeffff', rimShade: '#344473', reflection: '#a4d7ff47', grain: '#cce4ff0d',
+      textLight: '#fbffff', outline: '#03091e', iconBase: '#090d2a', blur: 14
+    }
+  };
+
   // Registration numbers identify artwork even when a display name is edited.
   // Each block defines a sign and its line breaks in artwork coordinates.
   // Leave space for the stream header, right-side events and box, and comments below.
@@ -17,8 +36,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const designs = new Map([
     [161, {
       font: mincho, frame: 'brass', align: 'left',
-      palette: {top: '#342c17f5', bottom: '#171c13f5', edge: '#cb9e53', ink: '#fff2ce', shade: '#120a04'},
-      title: {top: '#574322', bottom: '#211707', edge: '#f1ca77', ink: '#fff2cf', shade: '#684024'},
+      palette: {top: '#3b2a1b', middle: '#29231b', bottom: '#161916', edge: '#d3a56b', ink: '#f8e5be', shade: '#220c07aa'},
+      title: {top: '#69502c', middle: '#36271c', bottom: '#171612', edge: '#e9b76b', ink: '#f8db95', shade: '#2f160cc7'},
       blocks: [
         {title: true, x: 130, y: 337, w: 602, h: 134, size: 87, icon: '🎙️'},
         {lines: ['ボックスはご自由に'], x: 142, y: 489, w: 555, h: 92, size: 47, icon: '🎁'},
@@ -28,8 +47,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     }],
     [162, {
       font: rounded, frame: 'sticker', align: 'center',
-      palette: {top: '#fff9ff', bottom: '#fbe6fafb', edge: '#be6fa0', ink: '#662b56', shade: '#72396a65'},
-      title: {top: '#fff9fa', bottom: '#ffcce8', edge: '#de78ac', ink: '#8d255d', shade: '#a0457b85'},
+      palette: {top: '#fffaff', middle: '#fce8f4', bottom: '#f1d0ec', edge: '#dc98c8', ink: '#62244f', shade: '#91558394'},
+      title: {top: '#fffafc', middle: '#ffd9ed', bottom: '#f8abdb', edge: '#eb92c0', ink: '#791850', shade: '#a0467ea1'},
       blocks: [
         {title: true, x: 142, y: 340, w: 654, h: 120, size: 88, icon: '💖', endIcon: '🌸', tilt: -2},
         {lines: ['ボックス、自由に使ってね！'], x: 161, y: 489, w: 629, h: 105, size: 52, icon: '🍓', tilt: 2},
@@ -39,8 +58,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     }],
     [163, {
       font: mincho, frame: 'banner', align: 'center',
-      palette: {top: '#102e36ec', bottom: '#09212aeb', edge: '#ffb072', ink: '#fff4de', shade: '#071c22cf'},
-      title: {top: '#452a2c', bottom: '#221d2b', edge: '#ffc692', ink: '#fff2d6', shade: '#dd71438c'},
+      palette: {top: '#183e49', middle: '#15303d', bottom: '#0c202c', edge: '#e19765', ink: '#fff1d6', shade: '#061521d9'},
+      title: {top: '#664038', middle: '#462a32', bottom: '#251f2f', edge: '#ffbf89', ink: '#ffe0b9', shade: '#35172db8'},
       blocks: [
         {title: true, x: 153, y: 337, w: 648, h: 126, size: 87, icon: '🍁', endIcon: '🍁'},
         {lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 194, y: 482, w: 596, h: 114, size: 51, icon: '🌄'},
@@ -50,8 +69,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     }],
     [164, {
       font: gothic, frame: 'neon', align: 'right',
-      palette: {top: '#191344ef', bottom: '#080524f5', edge: '#5aefff', ink: '#e9fbff', shade: '#3dd7ffac'},
-      title: {top: '#302050', bottom: '#0c0926', edge: '#d9ff4d', ink: '#f4ffb7', shade: '#7bf32cc7'},
+      palette: {top: '#273b68', middle: '#151834', bottom: '#090824', edge: '#5aefff', ink: '#deebff', shade: '#45a0ff88'},
+      title: {top: '#373d63', middle: '#202442', bottom: '#090c2b', edge: '#d9ff4d', ink: '#e7ff89', shade: '#a5eb4ca0'},
       blocks: [
         {title: true, x: 155, y: 416, w: 637, h: 139, size: 95, icon: '🎧', tilt: -4},
         {lines: ['E帯限定で', 'メーターやります'], x: 133, y: 578, w: 662, h: 121, size: 61, icon: '⚡', edge: '#d9ff4d'},
@@ -66,7 +85,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   function loadArtwork(id) {
     if (!artwork.has(id)) {
       const image = new Image();
-      image.src = './radio-art/' + id + '.webp?v=5';
+      image.src = './radio-art/' + id + '.webp?v=9';
       artwork.set(id, image.decode().then(() => image).catch(error => {
         artwork.delete(id);
         throw error;
@@ -83,7 +102,24 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       ctx.roundRect(inset, inset, w - inset * 2, h - inset * 2, (bottom - inset) / 2);
       return;
     }
-    const corner = frame === 'brass' ? 14 : frame === 'banner' ? 24 : 39;
+    if (frame === 'banner') {
+      const shoulder = Math.max(26 - inset, 9);
+      ctx.moveTo(inset + shoulder, inset);
+      ctx.lineTo(right - shoulder, inset);
+      ctx.lineTo(right - shoulder, inset + 10);
+      ctx.lineTo(right, inset + 10);
+      ctx.lineTo(right, bottom - 10);
+      ctx.lineTo(right - shoulder, bottom - 10);
+      ctx.lineTo(right - shoulder, bottom);
+      ctx.lineTo(inset + shoulder, bottom);
+      ctx.lineTo(inset + shoulder, bottom - 10);
+      ctx.lineTo(inset, bottom - 10);
+      ctx.lineTo(inset, inset + 10);
+      ctx.lineTo(inset + shoulder, inset + 10);
+      ctx.closePath();
+      return;
+    }
+    const corner = frame === 'brass' ? 19 : 39;
     const cut = Math.max(corner - inset, 3);
     ctx.moveTo(inset + cut, inset);
     ctx.lineTo(frame === 'neon' ? right - cut : right - cut / 2, inset);
@@ -96,39 +132,138 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.closePath();
   }
 
-  function drawFrame(ctx, {frame}, {w, h}, palette, featured) {
+  function drawFrame(ctx, frame, {w, h}, palette, featured) {
+    const finish = finishes[frame];
     const paint = ctx.createLinearGradient(0, 0, 0, h);
     paint.addColorStop(0, palette.top);
+    paint.addColorStop(0.47, palette.middle);
     paint.addColorStop(1, palette.bottom);
     ctx.fillStyle = paint;
-    ctx.strokeStyle = palette.edge;
-    ctx.lineWidth = frame === 'sticker' ? 8 : featured ? 7 : 4;
     ctx.shadowColor = palette.shade;
-    ctx.shadowBlur = frame === 'neon' ? 30 : 17;
-    ctx.shadowOffsetY = frame === 'sticker' ? 8 : 0;
+    ctx.shadowBlur = finish.blur;
+    ctx.shadowOffsetY = frame === 'neon' ? 0 : 4;
     traceFrame(ctx, frame, w, h);
     ctx.fill();
-    ctx.stroke();
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
 
-    if (frame === 'sticker') ctx.strokeStyle = '#fff9fe';
-    if (frame === 'banner') ctx.setLineDash([3, 6]);
-    ctx.lineWidth = frame === 'sticker' ? 4 : 2;
-    traceFrame(ctx, frame, w, h, frame === 'neon' ? 14 : 11);
+    ctx.save();
+    ctx.clip();
+    const reflection = ctx.createLinearGradient(w * 0.15, 0, w * 0.58, h * 0.75);
+    reflection.addColorStop(0, finish.reflection);
+    reflection.addColorStop(0.68, '#ffffff00');
+    ctx.fillStyle = reflection;
+    ctx.fillRect(0, 0, w, h);
+    if (finish.grain) {
+      ctx.fillStyle = finish.grain;
+      for (let y = 8; y < h; y += 5) ctx.fillRect(0, y, w, 1);
+    }
+    ctx.restore();
+
+    const rim = ctx.createLinearGradient(0, 0, w * 0.28, h);
+    rim.addColorStop(0, finish.rim);
+    rim.addColorStop(0.38, palette.edge);
+    rim.addColorStop(0.67, finish.rimShade);
+    rim.addColorStop(1, palette.edge);
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = featured ? 8 : 6;
+    traceFrame(ctx, frame, w, h, 4);
     ctx.stroke();
-    ctx.setLineDash([]);
+
+    ctx.strokeStyle = frame === 'sticker' ? '#fff9fd' : palette.edge;
+    ctx.lineWidth = frame === 'neon' && featured ? 3 : 2;
+    traceFrame(ctx, frame, w, h, 12);
+    ctx.stroke();
+    drawTrim(ctx, frame, w, h, palette.edge, finish.rim);
+  }
+
+  function drawTrim(ctx, frame, w, h, edge, highlight) {
+    ctx.fillStyle = edge;
+    ctx.strokeStyle = highlight;
+    ctx.lineWidth = 1.5;
+    if (frame === 'brass') {
+      for (const x of [24, w - 24]) {
+        for (const y of [23, h - 23]) {
+          ctx.beginPath();
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    } else if (frame === 'sticker') {
+      ctx.fillStyle = highlight;
+      for (const [x, y] of [[h / 4, h * 0.29], [w - h / 4, h * 0.7]]) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - 7);
+        ctx.quadraticCurveTo(x + 1, y - 1, x + 7, y);
+        ctx.quadraticCurveTo(x + 1, y + 1, x, y + 7);
+        ctx.quadraticCurveTo(x - 1, y + 1, x - 7, y);
+        ctx.quadraticCurveTo(x - 1, y - 1, x, y - 7);
+        ctx.fill();
+      }
+    } else if (frame === 'banner') {
+      for (const x of [24, w - 24]) {
+        ctx.beginPath();
+        ctx.moveTo(x, h / 2 - 6);
+        ctx.lineTo(x + 5, h / 2);
+        ctx.lineTo(x, h / 2 + 6);
+        ctx.lineTo(x - 5, h / 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else {
+      for (let n = 0; n < 3; n++) {
+        ctx.fillRect(53 + n * 13, 12, 9, 3);
+        ctx.fillRect(w - 62 - n * 13, h - 15, 9, 3);
+      }
+    }
+  }
+
+  function drawIcon(ctx, icon, x, y, size, palette, finish) {
+    const radius = size / 2 + 5;
+    const material = ctx.createRadialGradient(x - radius / 3, y - radius / 3, 0, x, y, radius);
+    material.addColorStop(0, palette.top);
+    material.addColorStop(1, finish.iconBase);
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = material;
+    ctx.fill();
+    ctx.strokeStyle = palette.edge;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.font = `${size}px ${emojiFont}`;
+    ctx.fillStyle = palette.ink;
+    ctx.fillText(icon, x, y);
+  }
+
+  function drawLettering(ctx, line, x, y, size, palette, finish, featured) {
+    const ink = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2);
+    ink.addColorStop(0, finish.textLight);
+    ink.addColorStop(0.58, palette.ink);
+    ink.addColorStop(1, palette.ink);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = finish.outline;
+    ctx.lineWidth = featured ? 5 : 2.5;
+    ctx.strokeText(line, x, y);
+    ctx.fillStyle = ink;
+    ctx.shadowColor = palette.shade;
+    ctx.shadowBlur = featured ? finish.blur : 3;
+    ctx.fillText(line, x, y);
+    ctx.shadowBlur = 0;
   }
 
   function drawBlock(ctx, design, block) {
     const {x, y, w, h, icon, endIcon, title: featured = false, tilt = 0, edge} = block;
-    const palette = featured ? design.title : design.palette;
+    const colors = featured ? design.title : design.palette;
+    const palette = edge ? {...colors, edge} : colors;
+    const finish = finishes[design.frame];
     const lines = featured ? [titleText] : block.lines;
     ctx.save();
     ctx.translate(x + w / 2, y + h / 2);
     ctx.rotate(tilt * Math.PI / 180);
     ctx.translate(-w / 2, -h / 2);
-    drawFrame(ctx, design, block, edge ? {...palette, edge} : palette, featured);
+    drawFrame(ctx, design.frame, block, palette, featured);
 
     const iconSize = featured ? Math.min(58, h * 0.4) : 38;
     const pad = design.frame === 'sticker' ? 42 : 34;
@@ -137,25 +272,18 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const align = featured && design.frame === 'neon' ? 'center' : design.align;
     const textX = align === 'left' ? left : align === 'right' ? right : (left + right) / 2;
     ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = palette.ink;
-    ctx.font = `${iconSize}px ${emojiFont}`;
-    ctx.fillText(icon, pad + iconSize / 2, h / 2);
-    if (endIcon) ctx.fillText(endIcon, w - pad - iconSize / 2, h / 2);
+    drawIcon(ctx, icon, pad + iconSize / 2, h / 2, iconSize, palette, finish);
+    if (endIcon) drawIcon(ctx, endIcon, w - pad - iconSize / 2, h / 2, iconSize, palette, finish);
 
     const weight = featured ? 900 : 700;
     ctx.font = `${weight} ${block.size}px ${design.font}`;
     const maxWidth = Math.max(...lines.map(line => ctx.measureText(line).width));
-    const size = Math.floor(Math.min(block.size, block.size * (right - left) / maxWidth, (h - 28) / (lines.length * 1.05)));
+    const size = Math.floor(Math.min(block.size, block.size * (right - left - 5) / maxWidth, (h - 27) / (lines.length * 1.08)));
     ctx.font = `${weight} ${size}px ${design.font}`;
     ctx.textAlign = align;
-    if (featured && design.frame === 'neon') {
-      ctx.shadowColor = palette.shade;
-      ctx.shadowBlur = 21;
-    }
     for (const [index, line] of lines.entries()) {
-      const offset = (index - (lines.length - 1) / 2) * size * 1.07;
-      ctx.fillText(line, textX, h / 2 + offset);
+      const offset = (index - (lines.length - 1) / 2) * size * 1.08;
+      drawLettering(ctx, line, textX, h / 2 + offset, size, palette, finish, featured);
     }
     ctx.restore();
   }
