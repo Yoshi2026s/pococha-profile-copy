@@ -4,42 +4,63 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const width = 1080;
   const height = 1920;
   const messages = [
-    ['音量自由'],
-    ['ボックスご自由にどうぞ'],
-    ['作業中でコメント対応不可に', 'なります。すいません'],
-    ['E帯の時だけプラス狙いで', 'メーターやってますｗ'],
-    ['E帯の時だけ、コメ上げ・', 'イイネ・1コイン大募集ですｗ']
+    'ラジオ認証枠',
+    'ご自由にボックスどうぞ',
+    'E帯の時だけメーターやってます',
+    '作業中でコメント対応できません'
   ];
 
-  // Registration numbers also identify artwork when a display name is edited.
+  const mincho = '"Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif';
+  const gothic = '"Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif';
+  const rounded = '"Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic", Meiryo, sans-serif';
+  const emojiFont = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+
+  // Registration numbers identify artwork even when a display name is edited.
+  // Each block places one of the four shared messages in artwork coordinates.
   const designs = new Map([
     [161, {
-      base: '#102341', ink: '#f3f8ff', accent: '#a4e6ff', font: 'sans-serif', effect: 'waves',
-      order: [3, 4, 2, 0, 1], align: 'center', top: 344, gap: 18, shape: 'round',
-      headline: 60, short: 53, long: 49, emoji: '🌙', emojiX: 540,
-      sign: {x: 150, y: 153, width: 780, height: 146, radius: 20, size: 91, font: 'serif',
-        top: '#233f60', bottom: '#0b1c31', edge: '#e6bf77', ink: '#fff1c5', glow: '#dba145'}
+      font: mincho, frame: 'brass', align: 'left',
+      palette: {top: '#342c17f5', bottom: '#171c13f5', edge: '#cb9e53', ink: '#fff2ce', shade: '#120a04'},
+      title: {top: '#574322', bottom: '#211707', edge: '#f1ca77', ink: '#fff2cf', shade: '#684024'},
+      blocks: [
+        {message: 0, x: 70, y: 326, w: 632, h: 157, size: 89, icon: '🎙️'},
+        {message: 1, x: 81, y: 557, w: 592, h: 95, size: 47, icon: '🎁'},
+        {message: 2, x: 81, y: 680, w: 555, h: 131, size: 52, icon: '📻', split: 6},
+        {message: 3, x: 81, y: 843, w: 531, h: 128, size: 48, icon: '☕', split: 8}
+      ]
     }],
     [162, {
-      base: '#e1efe6', ink: '#163b31', accent: '#23725c', font: 'serif', effect: 'folds',
-      order: [1, 0, 2, 3, 4], align: 'center', top: 344, gap: 14, shape: 'pills',
-      headline: 64, short: 55, long: 52, emoji: '🍡  🍵  🌸', emojiX: 540,
-      sign: {x: 143, y: 165, width: 794, height: 134, radius: 68, size: 84, font: 'serif',
-        top: '#fff9eb', bottom: '#f4dfdc', edge: '#a56668', ink: '#753b43', glow: '#fff7eb'}
+      font: rounded, frame: 'sticker', align: 'center',
+      palette: {top: '#fff9ff', bottom: '#fbe6fafb', edge: '#be6fa0', ink: '#662b56', shade: '#72396a65'},
+      title: {top: '#fff9fa', bottom: '#ffcce8', edge: '#de78ac', ink: '#8d255d', shade: '#a0457b85'},
+      blocks: [
+        {message: 0, x: 103, y: 307, w: 874, h: 160, size: 105, icon: '💖', endIcon: '🌸', tilt: -2},
+        {message: 1, x: 191, y: 513, w: 761, h: 107, size: 60, icon: '🍓', tilt: 2},
+        {message: 3, x: 92, y: 666, w: 722, h: 144, size: 54, icon: '🐰', split: 8, tilt: -3},
+        {message: 2, x: 291, y: 852, w: 683, h: 128, size: 59, icon: '✨', split: 6, tilt: 2}
+      ]
     }],
     [163, {
-      base: '#f8d8b7', ink: '#452113', accent: '#9c341e', font: 'sans-serif', effect: 'bars',
-      order: [4, 3, 1, 0, 2], align: 'left', top: 353, gap: 14, shape: 'border',
-      headline: 55, short: 58, long: 48, emoji: '',
-      sign: {x: 104, y: 154, width: 854, height: 154, radius: 5, size: 98, font: 'sans-serif',
-        top: '#68291d', bottom: '#341d1a', edge: '#ffb45c', ink: '#fff7da', glow: '#f7792d'}
+      font: mincho, frame: 'banner', align: 'center',
+      palette: {top: '#102e36ec', bottom: '#09212aeb', edge: '#ffb072', ink: '#fff4de', shade: '#071c22cf'},
+      title: {top: '#452a2c', bottom: '#221d2b', edge: '#ffc692', ink: '#fff2d6', shade: '#dd71438c'},
+      blocks: [
+        {message: 0, x: 163, y: 265, w: 754, h: 142, size: 93, icon: '🍁', endIcon: '🍁'},
+        {message: 2, x: 127, y: 1150, w: 826, h: 139, size: 53, icon: '🌄', split: 6},
+        {message: 1, x: 209, y: 1321, w: 662, h: 96, size: 49, icon: '🎐'},
+        {message: 3, x: 103, y: 1450, w: 874, h: 105, size: 48, icon: '🍂'}
+      ]
     }],
     [164, {
-      base: '#281044', ink: '#fff3fd', accent: '#ffadec', font: 'monospace', effect: 'pixels',
-      order: [0, 1, 3, 4, 2], align: 'right', top: 346, gap: 14, shape: 'cards',
-      headline: 77, short: 49, long: 49, emoji: '🎧  ⚡', emojiX: 800,
-      sign: {x: 132, y: 150, width: 804, height: 150, radius: 13, size: 93, font: 'monospace',
-        top: '#3b1b5e', bottom: '#130d2b', edge: '#57f5ed', ink: '#fff1fc', glow: '#e964f8'}
+      font: gothic, frame: 'neon', align: 'right',
+      palette: {top: '#191344ef', bottom: '#080524f5', edge: '#5aefff', ink: '#e9fbff', shade: '#3dd7ffac'},
+      title: {top: '#302050', bottom: '#0c0926', edge: '#d9ff4d', ink: '#f4ffb7', shade: '#7bf32cc7'},
+      blocks: [
+        {message: 0, x: 211, y: 561, w: 802, h: 171, size: 112, icon: '🎧', tilt: -4},
+        {message: 2, x: 60, y: 799, w: 751, h: 152, size: 64, icon: '⚡', split: 6, edge: '#d9ff4d'},
+        {message: 3, x: 225, y: 994, w: 790, h: 138, size: 55, icon: '🔇', split: 8, edge: '#dba0ff'},
+        {message: 1, x: 96, y: 1176, w: 745, h: 107, size: 62, icon: '💎'}
+      ]
     }]
   ]);
 
@@ -48,7 +69,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   function loadArtwork(id) {
     if (!artwork.has(id)) {
       const image = new Image();
-      image.src = './radio-art/' + id + '.webp';
+      image.src = './radio-art/' + id + '.webp?v=5';
       artwork.set(id, image.decode().then(() => image).catch(error => {
         artwork.delete(id);
         throw error;
@@ -57,98 +78,91 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     return artwork.get(id);
   }
 
-  function drawSign(ctx, {sign, effect}) {
-    const {x, y, width: w, height: h, radius, top, bottom, edge, glow, ink, size, font} = sign;
-    const centerX = x + w / 2;
-    const centerY = y + h / 2;
-    const paint = ctx.createLinearGradient(0, y, 0, y + h);
-    paint.addColorStop(0, top);
-    paint.addColorStop(1, bottom);
-
-    function traceFrame(inset) {
-      const left = x + inset;
-      const right = x + w - inset;
-      const upper = y + inset;
-      const lower = y + h - inset;
-      ctx.beginPath();
-      if (effect === 'bars') {
-        const cut = 39 - inset;
-        ctx.moveTo(left + cut, upper);
-        ctx.lineTo(right, upper);
-        ctx.lineTo(right, lower - cut);
-        ctx.lineTo(right - cut, lower);
-        ctx.lineTo(left, lower);
-        ctx.lineTo(left, upper + cut);
-        ctx.closePath();
-      } else {
-        ctx.roundRect(left, upper, right - left, lower - upper, Math.max(radius - inset, 2));
-      }
+  function traceFrame(ctx, frame, w, h, inset = 0) {
+    ctx.beginPath();
+    const right = w - inset;
+    const bottom = h - inset;
+    if (frame === 'sticker') {
+      ctx.roundRect(inset, inset, w - inset * 2, h - inset * 2, (bottom - inset) / 2);
+      return;
     }
+    const corner = frame === 'brass' ? 14 : frame === 'banner' ? 24 : 39;
+    const cut = Math.max(corner - inset, 3);
+    ctx.moveTo(inset + cut, inset);
+    ctx.lineTo(frame === 'neon' ? right - cut : right - cut / 2, inset);
+    ctx.lineTo(right, inset + cut);
+    ctx.lineTo(right, bottom - cut);
+    ctx.lineTo(right - cut, bottom);
+    ctx.lineTo(inset + cut, bottom);
+    ctx.lineTo(inset, bottom - cut);
+    ctx.lineTo(inset, inset + cut);
+    ctx.closePath();
+  }
 
-    ctx.save();
-    ctx.shadowColor = glow;
-    ctx.shadowBlur = effect === 'pixels' ? 38 : 22;
+  function drawFrame(ctx, {frame}, {w, h}, palette, featured) {
+    const paint = ctx.createLinearGradient(0, 0, 0, h);
+    paint.addColorStop(0, palette.top);
+    paint.addColorStop(1, palette.bottom);
     ctx.fillStyle = paint;
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = effect === 'bars' ? 10 : 6;
-    traceFrame(0);
+    ctx.strokeStyle = palette.edge;
+    ctx.lineWidth = frame === 'sticker' ? 8 : featured ? 7 : 4;
+    ctx.shadowColor = palette.shade;
+    ctx.shadowBlur = frame === 'neon' ? 30 : 17;
+    ctx.shadowOffsetY = frame === 'sticker' ? 8 : 0;
+    traceFrame(ctx, frame, w, h);
     ctx.fill();
     ctx.stroke();
     ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
 
-    ctx.lineWidth = 2;
-    traceFrame(13);
+    if (frame === 'sticker') ctx.strokeStyle = '#fff9fe';
+    if (frame === 'banner') ctx.setLineDash([3, 6]);
+    ctx.lineWidth = frame === 'sticker' ? 4 : 2;
+    traceFrame(ctx, frame, w, h, frame === 'neon' ? 14 : 11);
     ctx.stroke();
-    ctx.fillStyle = edge;
-    for (const side of [-1, 1]) {
-      const cap = centerX + side * (w / 2 - 47);
-      switch (effect) {
-        case 'waves':
-          ctx.beginPath();
-          ctx.moveTo(cap, centerY - 14);
-          ctx.lineTo(cap + 8, centerY);
-          ctx.lineTo(cap, centerY + 14);
-          ctx.lineTo(cap - 8, centerY);
-          ctx.closePath();
-          ctx.fill();
-          break;
-        case 'folds':
-          for (let petal = 0; petal < 5; petal++) {
-            const angle = petal * Math.PI * 2 / 5;
-            ctx.beginPath();
-            ctx.arc(cap + Math.cos(angle) * 10, centerY + Math.sin(angle) * 10, 6, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          break;
-        case 'bars':
-          for (let bar = 0; bar < 3; bar++) {
-            const length = 20 + bar * 10;
-            ctx.fillRect(cap - 18 + bar * 12, centerY - length / 2, 7, length);
-          }
-          break;
-        case 'pixels':
-          for (let dot = 0; dot < 3; dot++) {
-            ctx.fillRect(cap - 5, centerY - 22 + dot * 18, 10, 10);
-          }
-          break;
-      }
-    }
-    ctx.shadowColor = glow;
-    ctx.shadowBlur = effect === 'pixels' ? 15 : 7;
-    drawText(ctx, 'ボイス認証枠', centerX, centerY, {size, font, align: 'center', fill: ink, boost: true});
-    ctx.restore();
+    ctx.setLineDash([]);
   }
 
-  function drawText(ctx, text, x, y, {size, font, align, fill, boost = false}) {
-    ctx.textAlign = align;
+  function drawBlock(ctx, design, block) {
+    const {x, y, w, h, icon, endIcon, split, message, tilt = 0, edge} = block;
+    const featured = message === 0;
+    const palette = featured ? design.title : design.palette;
+    const text = messages[message];
+    const lines = split ? [text.slice(0, split), text.slice(split)] : [text];
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(tilt * Math.PI / 180);
+    ctx.translate(-w / 2, -h / 2);
+    drawFrame(ctx, design, block, edge ? {...palette, edge} : palette, featured);
+
+    const iconSize = featured ? Math.min(58, h * 0.4) : 38;
+    const pad = design.frame === 'sticker' ? 42 : 34;
+    const left = pad + iconSize + 14;
+    const right = w - pad - (endIcon ? iconSize + 14 : 0);
+    const align = featured && design.frame === 'neon' ? 'center' : design.align;
+    const textX = align === 'left' ? left : align === 'right' ? right : (left + right) / 2;
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = fill;
-    ctx.font = (boost ? 'bold ' : '') + size + 'px ' + font;
-    while (ctx.measureText(text).width > 752 && size > 30) {
-      size--;
-      ctx.font = (boost ? 'bold ' : '') + size + 'px ' + font;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = palette.ink;
+    ctx.font = `${iconSize}px ${emojiFont}`;
+    ctx.fillText(icon, pad + iconSize / 2, h / 2);
+    if (endIcon) ctx.fillText(endIcon, w - pad - iconSize / 2, h / 2);
+
+    const weight = featured ? 900 : 700;
+    ctx.font = `${weight} ${block.size}px ${design.font}`;
+    const maxWidth = Math.max(...lines.map(line => ctx.measureText(line).width));
+    const size = Math.floor(Math.min(block.size, block.size * (right - left) / maxWidth, (h - 28) / (lines.length * 1.05)));
+    ctx.font = `${weight} ${size}px ${design.font}`;
+    ctx.textAlign = align;
+    if (featured && design.frame === 'neon') {
+      ctx.shadowColor = palette.shade;
+      ctx.shadowBlur = 21;
     }
-    ctx.fillText(text, x, y);
+    for (const [index, line] of lines.entries()) {
+      const offset = (index - (lines.length - 1) / 2) * size * 1.07;
+      ctx.fillText(line, textX, h / 2 + offset);
+    }
+    ctx.restore();
   }
 
   const hasRadioBackground = number => designs.has(Number(number));
@@ -158,70 +172,14 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const design = designs.get(id);
     if (!design) throw new Error('Radio background unavailable');
 
-    const {order, align, top, gap, shape, emoji, emojiX} = design;
-    const left = 118;
-    const panelWidth = width - left * 2;
-    const x = align === 'center' ? width / 2 : align === 'right' ? width - left - 42 : left + 42;
-    const blockHeights = order.map(key => messages[key].length === 1 ? 91 : 133);
-    const bottom = top + blockHeights.reduce((sum, size) => sum + size, 0) + gap * (order.length - 1);
-
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    const ctx = canvas.getContext('2d', {alpha:false});
+    const ctx = canvas.getContext('2d', {alpha: false});
     if (!ctx) throw new Error('Canvas unavailable');
     const image = await loadArtwork(id);
     ctx.drawImage(image, 0, 0, width, height);
-    drawSign(ctx, design);
-
-    const separateCards = shape === 'cards' || shape === 'pills';
-    const panel = ctx.createLinearGradient(left, top, width - left, bottom);
-    panel.addColorStop(0, design.base + 'fa');
-    panel.addColorStop(1, design.base + 'ee');
-    ctx.fillStyle = panel;
-    ctx.strokeStyle = design.accent + '8c';
-    ctx.lineWidth = 3;
-    if (!separateCards) {
-      ctx.beginPath();
-      ctx.roundRect(left, top, panelWidth, bottom - top, shape === 'round' ? 48 : 10);
-      ctx.fill();
-      ctx.stroke();
-    }
-    if (emoji) {
-      const y = bottom + 42;
-      ctx.beginPath();
-      ctx.roundRect(emojiX - 122, y - 33, 244, 66, 33);
-      ctx.fill();
-      ctx.stroke();
-      drawText(ctx, emoji, emojiX, y, {size:45, font:'system-ui', align:'center', fill:design.accent});
-    }
-
-    let y = top;
-    for (const [index, key] of order.entries()) {
-      const blockHeight = blockHeights[index];
-      if (separateCards) {
-        ctx.beginPath();
-        ctx.roundRect(left, y, panelWidth, blockHeight, shape === 'pills' ? 50 : 16);
-        ctx.fillStyle = panel;
-        ctx.fill();
-        ctx.stroke();
-      } else if (index) {
-        ctx.fillStyle = design.accent + '8c';
-        ctx.fillRect(left + 45, y - Math.floor(gap / 2), panelWidth - 90, 2);
-      }
-
-      const lines = messages[key];
-      const featured = index === 0;
-      const size = featured ? design.headline : lines.length === 1 ? design.short : design.long;
-      const lineGap = size + 6;
-      for (const [lineIndex, line] of lines.entries()) {
-        const baseline = y + blockHeight / 2 + (lineIndex - (lines.length - 1) / 2) * lineGap;
-        drawText(ctx, line, x, baseline, {
-          size, font: design.font, align, fill: featured ? design.accent : design.ink, boost: featured
-        });
-      }
-      y += blockHeight + gap;
-    }
+    for (const block of design.blocks) drawBlock(ctx, design, block);
 
     return new Promise((resolve, reject) => {
       canvas.toBlob(blob => blob ? resolve(URL.createObjectURL(blob)) : reject(new Error('PNG unavailable')), 'image/png');
