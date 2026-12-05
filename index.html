@@ -51,6 +51,7 @@ details[open] summary::before {content:"▾"}
 .family-name-copy {background:#373c53;color:#fff}
 .family-copy-field {display:block;width:100%;height:clamp(128px,35dvh,280px);margin:8px 0;padding:8px;font:16px system-ui}
 .edit-button {width:100%;background:#373c53;color:#fff}
+.card-tools button {padding:6px 8px;overflow-wrap:anywhere}
 #edit-dialog label {display:block;margin:12px 0 4px;font-weight:bold}
 #edit-dialog input,#edit-dialog textarea {width:100%;min-height:48px;padding:10px;border:1px solid #a9a1bc;border-radius:8px;font:16px system-ui;color:#171326;background:#fff}
 #edit-dialog textarea {height:clamp(96px,30dvh,260px);resize:vertical}
@@ -72,7 +73,7 @@ dialog [hidden] {display:none}
 .dialog-actions > :only-child,#icon-download[hidden] + button {grid-column:1/-1}
 </style>
 <h1><span>ポコチャ</span> <span>プロフィール・</span><wbr><span>ファミリー文例集</span></h1>
-<p class="note">架空の160人の文例です。プロフィールは編集して、このブラウザーに保存できます。ファミリー紹介文とコア特典はまとめてコピーできます。</p>
+<p class="note">架空の164人の文例です。プロフィールは編集して、このブラウザーに保存できます。ファミリー紹介文とコア特典はまとめてコピーできます。ラジオ背景は各カードからPNGで保存できます。</p>
 <div class="search" role="search">
   <label for="entry-search">文例を探す</label>
   <div class="search-controls">
@@ -124,6 +125,7 @@ dialog [hidden] {display:none}
     </div>
   </form>
 </dialog>
+<script src="./radio-background.js"></script>
 <script>
 const entries = [
   ["ハンマーひより","靴の修理を勉強中のひよりです。初めての接客で「ほつれは二センチまで直せます」を「二メートルまで」と言い間違えました。師匠がすぐに「靴は片方ずつお持ちください」。🥾\n\n測るときの小ワザ。定規の端が欠けていたら、1センチの目盛りから測れます。縫い目の端が3センチの位置なら、3から1を引いて2センチ。二メートルの仕事は、まだ受け付けていません。🔨","修理前のぴかぴか","靴の修理を勉強しているひよりの部屋です。長く履いた一足や、残しておきたい傷の話を聞かせてください。二センチのほつれを「二メートル」と言い間違えた話も、たまに出ます。","思い出の靴を一足教えてもらい、名前入りの修理札風イラストにします。"],
@@ -286,13 +288,17 @@ const entries = [
   ["薄皮ゆびきり","夕方、薄皮で白あんを包んだ小さな蒸しまんじゅうを三つ、紙にくるんだ。ひとつは祖母、ひとつは私、最後は帰りの遅い父の分。\n\n父が帰る前に眠ってしまうので、包みの端に小さな星を描いておいた。朝、空いた包み紙に、私の星より少し大きな星が足されていた。","包み紙の星印","おやつを取っておいてもらった日や、言葉の代わりに残してもらったしるしを静かに話す部屋です。","誰に残したいおやつかを聞き、包みに添える短い伝言を考えます。"],
   ["白湯座の口上","店主「白湯座、ただいま一杯目の幕が開きます」\n客「豚骨ラーメン、麺はふつうで」\n店主「主演は麺。白く濁った豚骨スープが、最後まで支えます」\n客「で、芝居はいつ始まるの？」\n店主「その湯気で、ねぎが揺れたでしょう。もう始まってます」","白湯座の補助席","ラーメン屋のカウンターを小さな舞台に見立て、出てきた一杯を短い掛け合いで紹介する席です。","スープと具を一つずつ聞き、一杯目の幕が開くときの口上を作ります。"],
   ["ミナモの丼帖","湯気が残っているうちにラーメンを一枚だけ撮るのが好きです。今日は、白く濁った豚骨スープに薄いチャーシュー、海苔、ねぎ。構えた瞬間、海苔がスープにゆっくり倒れました。\n\n立て直さずに一枚。見返すと、海苔の向きより先に、丼が置かれたときの湯気を思い出します。","レンゲを置く前に","ラーメンが届いて最初に目に入ったものを話す部屋です。写真を撮った人も、撮る前に食べた人も歓迎します。","最初に目に入った具を聞き、その一杯の写真に添える短い題を考えます。"],
+  ["アラン","夜の街を歩きながら、看板の明かりや雨上がりの音を集めています。好きなのは深煎りコーヒーと、ベースがよく聞こえる曲。地図を見るのは苦手なので、行きつけの店にもたまに遠回り。\n\n配信では、一日の終わりに見つけた小さな景色を話します。呼ぶときは「アラン」でどうぞ。","夜更けの散歩部","帰り道に見かけた景色や、夜に聴きたくなる一曲を持ち寄る部屋。話す日も、静かに一緒に歩く日も歓迎です。","教えてもらった帰り道の景色に、短いラジオ番組風のタイトルを付けます。"],
+  ["お餅ちゃん","お餅ちゃんです。きなこ派だけど、海苔を巻かれたら言い返せません🍵 最近のお楽しみは、買ったおやつをちいさいお皿にひとつだけのせること。\n\nお茶が冷める前に、今日いちばんほっとした話をひとつ。配信の合図は「おもちのびた〜」。","もちのび茶屋","お茶をいれて、今日のおやつや小さなごほうびの話をする場所です。あんこ派も磯辺派も、お好きな席へ。","好きなお餅の食べ方を聞いて、配信内で「今日のおしながき」に一品追加します。"],
+  ["ガヤさん","映画でもスポーツ中継でも、つい横から一言入れたくなるガヤさんです。自分の珍プレーは、家を出るときに「行ってきます」と言って家の鍵を中に置いたこと。\n\n日常のどうでもいい場面に実況を付けるのが好き。真顔で言ったひと言ほど、拾ってもらえるとうれしいです。","ガヤ席は最前列","寝坊、買い忘れ、靴下の片方だけ失踪。地味な出来事を実況とツッコミで笑える話にする席です。","今日起きた小事件を一つ聞いて、十秒くらいのスポーツ実況風に読み上げます。"],
+  ["ケンティー","ケンティーです🎧 新しいスニーカーを履いた日は、一駅ぶん歩きます。プレイリストは夜用・出かける用・掃除が進まない用の三つ。最近は小さいゲームセンターで、昔の音ゲーを探すのに夢中。\n\n初見さんも「今日聴いた一曲」から気軽にどうぞ。","夜道のB面","その日の気分に合う曲や、寄り道して見つけた場所を持ち寄る部屋。ジャンルを問わず、曲のどこが好きかまで聞かせてください。","一日の気分を聞いて、その人に合いそうな架空のプレイリスト名を一つ考えます。"],
 ];
 
-const icons = ["01-ハンマーひより.png", "02-白線の友子.png", "03-うら声の祖母.png", "04-&ツインベル.png", "05-teru^3.png", "06-画鋲ひとつ.png", "07-栗田の湯加減.png", "08-豆皿マンボ.png", "09-空箱のノドカ.png", "10-FJORD－かな.png", "11-よもぎ急須。.png", "12-kaθe.png", "13-栞ではなく付箋.png", "14-ぽっかり筒井.png", "15-ゆめみ業務録.png", "16-朝青まわり.png", "17-MISOJI_3℃.png", "18-紺野キッズ席.png", "19-オゾン伯母.png", "20-への字ジャム.png", "21-赤ワインの栓ぬき代行.png", "22-吠えないバン.png", "23-ほねまで鉛筆.png", "24-レンチ半月.png", "25-月見課77.png", "26-月額ネコ代.png", "27-Miss北極星.png", "28-ナカミー散髪前.png", "29-Oyogu_M31.png", "30-夢中パンタグラフ.png", "31-産直リズ.png", "32-ビス子。締め直し中.png", "33-じぶんの字幕係.png", "34-麻のオクト.png", "35-春雷のかけら.png", "36-つま先総務.png", "37-ちぎり天パパ.png", "38-島瀬、蓄音機休業中.png", "39-無限エスカ.png", "40-うたたねメンテ班.png", "41-眠いドットちゃん.png", "42-12号の鳴砂.png", "43-春のエンジン.png", "44-〇円ドリーマー.png", "45-SWAN♂.png", "46-ぴた。○秒.png", "47-ギザ歯もちょ.png", "48-三度寝ルーペ.png", "49-南南東のピン子.png", "50-海底0.5m.png", "51-mumuko..png", "52-BUNNY軍曹.png", "53-ゴムの木🐸.png", "54-わさび少佐Δ.png", "55-宮原のブザー.png", "56-西口のロバ.png", "57-ゆびさきスケボ.png", "58-アラキ040.png", "59-湯柱ゴジ（琥次）.png", "60-巳ノ宵.png", "61-けん爺の工具箱.png", "62-水無瀬、再計算中.png", "63-檸檬九号室.png", "64-藤の庭86.png", "65-HIGE3.png", "66-川原サンダル.png", "67-ユカ、山にいます.png", "68-rara×乱調.png", "69-六花トレモロ.png", "70-雨衣 － AMAI.png", "71-遠い電波 － みぞれ.png", "72-押忍マカロン.png", "73-飴玉アフロ堂.png", "74-moyuP.png", "75-空耳セマ.png", "76-RX-おひる王.png", "77-砂場ナンバー404.png", "78-きりん郵便局長.png", "79-NEON深夜便.png", "80-8月の半券.png", "81-sono.png", "82-ゆらり本気。.png", "83-木曜レプタイル.png", "84-むぎちゃ法師.png", "85-矢吹ハトメ.png", "86-黒崎ピンズ倶楽部.png", "87-樋口式仮眠.png", "88-Q5.png", "89-臼井メロ.png", "90-蚤の六郎.png", "91-めくる砂糖.png", "92-さば味噌は月曜.png", "93-柏木の赤丸.png", "94-せりな 19－03.png", "95-ライム姐.png", "96-トトトの8bit.png", "97-塩麹は欠席.png", "98-Cider_相沢.png", "99-パンダ（留守）.png", "100-弥勒ノ椅子.png", "101-海斗.png", "102-おかわり豆まん.png", "103-よつかど鉄板堂.png", "104-なぎ便り｜こゆき鈴ぽぽ単推し.png", "105-よなよな発掘マート.png", "106-潮まるカスタード.png", "107-ついで棚ドラッグ.png", "108-一周かご市.png", "109-天窓のスモモ博士.png", "110-薄荷段（はっかだん）.png", "111-箱町コイン蜂.png", "112-小舟シノ.png", "113-窓辺ろうそく41.png", "114-煙りメモのダン.png", "115-笹包ヤチノ.png", "116-閉店チャイムのニイロ.png", "117-塩舟餅のタサ.png", "118-Rin..湯線.png", "119-炭火実況のハレモ.png", "120-尾っぽだけアズキ.png", "121-雨天、二玉.png", "122-梨番コウミ.png", "123-amihaze_0612.png", "124-ねむれるフロート.png", "125-麺うつろ.png", "126-°ponqo.png", "127-午後の角席ハスミ.png", "128-みかん地図のツノ.png", "129-宵の折れ階段.png", "130-根音だいだい.png", "131-たまご二貫のトワ.png", "132-#塩の定点.png", "133-百円工作のチモ.png", "134-湯のみの駒八.png", "135-味噌汁返事フミヤ.png", "136-頁だけの珈琲局.png", "137-レモン雲譜.png", "138-土鍋の留守電ノエ.png", "139-潮窓橋のシエナ.png", "140-おかえりは三番席.png", "141-舞台裏なのに拍手2.png", "142-端っこリタ.png", "143-雨しか写らないR-17.png", "144-輪っか郵便ソヨ.png", "145-スプーン船長ヤノク.png", "146-葱火ミヤズ.png", "147-秒で直すいと.png", "148-台上返しサザク.png", "149-QZ・栞子.png", "150-OUT・レイノ.png", "151-夜明け前の歌姫ルナネ.png", "152-氷の当番ニホラ.png", "153-初見の替え玉9.png", "154-石焼き白玉ヒナク.png", "155-麺端ユルカ.png", "156-鍋底深度-4.png", "157-bento-8便.png", "158-薄皮ゆびきり.png", "159-白湯座の口上.png", "160-ミナモの丼帖.png"];
+const icons = ["01-ハンマーひより.png", "02-白線の友子.png", "03-うら声の祖母.png", "04-&ツインベル.png", "05-teru^3.png", "06-画鋲ひとつ.png", "07-栗田の湯加減.png", "08-豆皿マンボ.png", "09-空箱のノドカ.png", "10-FJORD－かな.png", "11-よもぎ急須。.png", "12-kaθe.png", "13-栞ではなく付箋.png", "14-ぽっかり筒井.png", "15-ゆめみ業務録.png", "16-朝青まわり.png", "17-MISOJI_3℃.png", "18-紺野キッズ席.png", "19-オゾン伯母.png", "20-への字ジャム.png", "21-赤ワインの栓ぬき代行.png", "22-吠えないバン.png", "23-ほねまで鉛筆.png", "24-レンチ半月.png", "25-月見課77.png", "26-月額ネコ代.png", "27-Miss北極星.png", "28-ナカミー散髪前.png", "29-Oyogu_M31.png", "30-夢中パンタグラフ.png", "31-産直リズ.png", "32-ビス子。締め直し中.png", "33-じぶんの字幕係.png", "34-麻のオクト.png", "35-春雷のかけら.png", "36-つま先総務.png", "37-ちぎり天パパ.png", "38-島瀬、蓄音機休業中.png", "39-無限エスカ.png", "40-うたたねメンテ班.png", "41-眠いドットちゃん.png", "42-12号の鳴砂.png", "43-春のエンジン.png", "44-〇円ドリーマー.png", "45-SWAN♂.png", "46-ぴた。○秒.png", "47-ギザ歯もちょ.png", "48-三度寝ルーペ.png", "49-南南東のピン子.png", "50-海底0.5m.png", "51-mumuko..png", "52-BUNNY軍曹.png", "53-ゴムの木🐸.png", "54-わさび少佐Δ.png", "55-宮原のブザー.png", "56-西口のロバ.png", "57-ゆびさきスケボ.png", "58-アラキ040.png", "59-湯柱ゴジ（琥次）.png", "60-巳ノ宵.png", "61-けん爺の工具箱.png", "62-水無瀬、再計算中.png", "63-檸檬九号室.png", "64-藤の庭86.png", "65-HIGE3.png", "66-川原サンダル.png", "67-ユカ、山にいます.png", "68-rara×乱調.png", "69-六花トレモロ.png", "70-雨衣 － AMAI.png", "71-遠い電波 － みぞれ.png", "72-押忍マカロン.png", "73-飴玉アフロ堂.png", "74-moyuP.png", "75-空耳セマ.png", "76-RX-おひる王.png", "77-砂場ナンバー404.png", "78-きりん郵便局長.png", "79-NEON深夜便.png", "80-8月の半券.png", "81-sono.png", "82-ゆらり本気。.png", "83-木曜レプタイル.png", "84-むぎちゃ法師.png", "85-矢吹ハトメ.png", "86-黒崎ピンズ倶楽部.png", "87-樋口式仮眠.png", "88-Q5.png", "89-臼井メロ.png", "90-蚤の六郎.png", "91-めくる砂糖.png", "92-さば味噌は月曜.png", "93-柏木の赤丸.png", "94-せりな 19－03.png", "95-ライム姐.png", "96-トトトの8bit.png", "97-塩麹は欠席.png", "98-Cider_相沢.png", "99-パンダ（留守）.png", "100-弥勒ノ椅子.png", "101-海斗.png", "102-おかわり豆まん.png", "103-よつかど鉄板堂.png", "104-なぎ便り｜こゆき鈴ぽぽ単推し.png", "105-よなよな発掘マート.png", "106-潮まるカスタード.png", "107-ついで棚ドラッグ.png", "108-一周かご市.png", "109-天窓のスモモ博士.png", "110-薄荷段（はっかだん）.png", "111-箱町コイン蜂.png", "112-小舟シノ.png", "113-窓辺ろうそく41.png", "114-煙りメモのダン.png", "115-笹包ヤチノ.png", "116-閉店チャイムのニイロ.png", "117-塩舟餅のタサ.png", "118-Rin..湯線.png", "119-炭火実況のハレモ.png", "120-尾っぽだけアズキ.png", "121-雨天、二玉.png", "122-梨番コウミ.png", "123-amihaze_0612.png", "124-ねむれるフロート.png", "125-麺うつろ.png", "126-°ponqo.png", "127-午後の角席ハスミ.png", "128-みかん地図のツノ.png", "129-宵の折れ階段.png", "130-根音だいだい.png", "131-たまご二貫のトワ.png", "132-#塩の定点.png", "133-百円工作のチモ.png", "134-湯のみの駒八.png", "135-味噌汁返事フミヤ.png", "136-頁だけの珈琲局.png", "137-レモン雲譜.png", "138-土鍋の留守電ノエ.png", "139-潮窓橋のシエナ.png", "140-おかえりは三番席.png", "141-舞台裏なのに拍手2.png", "142-端っこリタ.png", "143-雨しか写らないR-17.png", "144-輪っか郵便ソヨ.png", "145-スプーン船長ヤノク.png", "146-葱火ミヤズ.png", "147-秒で直すいと.png", "148-台上返しサザク.png", "149-QZ・栞子.png", "150-OUT・レイノ.png", "151-夜明け前の歌姫ルナネ.png", "152-氷の当番ニホラ.png", "153-初見の替え玉9.png", "154-石焼き白玉ヒナク.png", "155-麺端ユルカ.png", "156-鍋底深度-4.png", "157-bento-8便.png", "158-薄皮ゆびきり.png", "159-白湯座の口上.png", "160-ミナモの丼帖.png", "161-アラン.png", "162-お餅ちゃん.png", "163-ガヤさん.png", "164-ケンティー.png"];
 
 // Use the same registration numbers as the image and edit keys.
 const categoryGroups = [
-  ["自己紹介", [101, 104, 139, 140, 142, 150, 151, 155]],
+  ["自己紹介", [101, 104, 139, 140, 142, 150, 151, 155, 161, 162, 164]],
   ["ひとこと日記", [12, 31, 39, 70, 99, 102, 106, 107, 109, 113, 116, 123, 134, 135, 143, 157, 160]],
   ["豆知識", [1, 44, 49, 53, 69, 110, 117, 132]],
   ["なぞなぞ", [16, 26, 33, 92, 100]],
@@ -311,7 +317,7 @@ const categoryGroups = [
   ["すべらない話", [24, 59, 76, 84, 89, 103, 152]],
   ["二人芝居", [2, 13, 20, 28, 61, 118, 131, 159]],
   ["チャット", [6, 58, 60, 86, 90, 114, 147]],
-  ["実況放送", [4, 9, 32, 36, 88, 119, 145, 148, 153]],
+  ["実況放送", [4, 9, 32, 36, 88, 119, 145, 148, 153, 163]],
   ["架空広告", [47, 48, 54, 71, 72, 126, 136, 154]],
 ];
 const categoryByNumber = new Map(categoryGroups.flatMap(([label, numbers], order) =>
@@ -378,6 +384,7 @@ const nameReadings = {
   153: 'しょけんのかえだまないん', 154: 'いしやきしらたまひなく', 155: 'めんはしゆるか', 156: 'なべぞこしんどまいなすよん',
   157: 'べんとうはちびん', 158: 'うすかわゆびきり', 159: 'ぱいたんざのこうじょう',
   160: 'みなものどんぶりちょう',
+  161: 'あらん', 162: 'おもちちゃん', 163: 'がやさん', 164: 'けんてぃー',
 };
 
 // Match earlier defaults without retaining their text in the page.
@@ -433,31 +440,54 @@ const iconMessage = document.getElementById('icon-message');
 const iconHelp = document.getElementById('icon-help');
 const failedImages = new Set();
 let imageRequest = 0;
+let previewObjectUrl;
 
 document.getElementById('icon-close').addEventListener('click', () => iconDialog.close());
+iconDialog.addEventListener('close', () => {
+  if (iconDialog.open) return;
+  if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+  previewObjectUrl = undefined;
+  iconPreview.removeAttribute('src');
+  iconDownload.removeAttribute('href');
+});
 
 async function openImage(title, url, filename) {
   const request = ++imageRequest;
+  const createSource = typeof url === 'function';
+  if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+  previewObjectUrl = undefined;
   iconTitle.textContent = title;
   iconPreview.alt = title;
   iconPreview.hidden = iconDownload.hidden = iconHelp.hidden = true;
-  iconMessage.textContent = '画像を読み込んでいます…';
-  const separator = url.includes('?') ? '&' : '?';
-  const source = failedImages.has(url) ? url + separator + 'retry=' + request : url;
-  iconPreview.src = source;
+  iconMessage.textContent = createSource ? 'ラジオ背景を作成しています…' : '画像を読み込んでいます…';
   iconDialog.showModal();
+  let source;
   try {
+    if (createSource) {
+      source = await url();
+      if (request !== imageRequest || !iconDialog.open) {
+        URL.revokeObjectURL(source);
+        return;
+      }
+      previewObjectUrl = source;
+    } else {
+      const separator = url.includes('?') ? '&' : '?';
+      source = failedImages.has(url) ? url + separator + 'retry=' + request : url;
+    }
+    iconPreview.src = source;
     await iconPreview.decode();
   } catch {
-    if (request !== imageRequest) return;
-    failedImages.add(url);
-    if (iconDialog.open) {
+    if (request !== imageRequest || !iconDialog.open) return;
+    if (createSource) {
+      iconMessage.textContent = 'ラジオ背景を作成できませんでした。閉じてから、もう一度お試しください。';
+    } else {
+      failedImages.add(url);
       iconMessage.textContent = '画像を読み込めませんでした。閉じてから、もう一度お試しください。';
     }
     return;
   }
   if (request !== imageRequest || !iconDialog.open) return;
-  failedImages.delete(url);
+  if (!createSource) failedImages.delete(url);
   iconDownload.href = source;
   iconDownload.download = filename;
   iconMessage.textContent = '';
@@ -766,6 +796,15 @@ function buildRow(index) {
   const feedback = document.createElement('p');
   feedback.className = 'copy-status';
   feedback.setAttribute('role', 'status');
+  const cardTools = document.createElement('div');
+  cardTools.className = 'actions card-tools';
+  const radio = document.createElement('button');
+  radio.type = 'button';
+  radio.className = 'edit-button';
+  radio.textContent = 'ラジオ背景';
+  radio.setAttribute('aria-label', name + 'のラジオ背景を開く');
+  radio.addEventListener('click', () => openImage(name + 'のラジオ背景',
+    () => createRadioBackground(number), number + '-' + name + '-ラジオ背景.png'));
   const edit = document.createElement('button');
   edit.type = 'button';
   edit.className = 'edit-button';
@@ -778,7 +817,9 @@ function buildRow(index) {
     editError.textContent = '';
     editDialog.showModal();
   });
-  row.append(categoryLabel, header, actions, feedback, details, buildFamilyDetails(name, familyName, familyDescription, corePerk, number), edit);
+  cardTools.append(radio, edit);
+  row.append(categoryLabel, header, actions, feedback, details,
+    buildFamilyDetails(name, familyName, familyDescription, corePerk, number), cardTools);
   return row;
 }
 
