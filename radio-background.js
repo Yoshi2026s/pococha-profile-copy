@@ -51,7 +51,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       title: {top: '#fffafc', middle: '#ffd9ed', bottom: '#f8abdb', edge: '#eb92c0', ink: '#791850', shade: '#a0467ea1'},
       blocks: [
         {key: 'title', title: true, x: 142, y: 340, w: 654, h: 120, size: 88, icon: '💖', endIcon: '🌸', tilt: -2},
-        {key: 'box', lines: ['ボックス、自由に使ってね！'], x: 161, y: 489, w: 629, h: 105, size: 52, icon: '🍓', tilt: 2},
+        {key: 'box', lines: ['ボックス、自由に開けてね！'], x: 161, y: 489, w: 629, h: 105, size: 52, icon: '🍓', tilt: 2},
         {key: 'comments', lines: ['いま作業中だから', 'コメントには返せないよ'], x: 137, y: 635, w: 676, h: 124, size: 54, icon: '🐰', tilt: -3},
         {key: 'meter', lines: ['メーターをやるのは', 'E帯のときだけだよ'], x: 193, y: 808, w: 622, h: 125, size: 56, icon: '✨', tilt: 2}
       ]
@@ -75,7 +75,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         {key: 'title', title: true, x: 155, y: 416, w: 637, h: 139, size: 95, icon: '🎧', tilt: -4},
         {key: 'meter', lines: ['E帯限定で', 'メーターやります'], x: 133, y: 578, w: 662, h: 121, size: 61, icon: '⚡', edge: '#d9ff4d'},
         {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 199, y: 720, w: 621, h: 116, size: 57, icon: '🔇', edge: '#dba0ff'},
-        {key: 'box', lines: ['ボックス利用は自由'], x: 153, y: 857, w: 668, h: 98, size: 60, icon: '💎'}
+        {key: 'box', lines: ['ボックス開封は自由'], x: 153, y: 857, w: 668, h: 98, size: 60, icon: '💎'}
       ]
     }]
   ]);
