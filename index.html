@@ -140,7 +140,7 @@ dialog [hidden] {display:none}
     </div>
   </form>
 </dialog>
-<script src="./radio-background.js?v=11"></script>
+<script src="./radio-background.js?v=12"></script>
 <script>
 const entries = [
   ["ハンマーひより","靴の修理を勉強中のひよりです。初めての接客で「ほつれは二センチまで直せます」を「二メートルまで」と言い間違えました。師匠がすぐに「靴は片方ずつお持ちください」。🥾\n\n測るときの小ワザ。定規の端が欠けていたら、1センチの目盛りから測れます。縫い目の端が3センチの位置なら、3から1を引いて2センチ。二メートルの仕事は、まだ受け付けていません。🔨","修理前のぴかぴか","靴の修理を勉強しているひよりの部屋です。長く履いた一足や、残しておきたい傷の話を聞かせてください。二センチのほつれを「二メートル」と言い間違えた話も、たまに出ます。","思い出の靴を一足教えてもらい、名前入りの修理札風イラストにします。"],
@@ -457,8 +457,10 @@ const iconLockFields = document.getElementById('icon-lock-fields');
 const iconMessage = document.getElementById('icon-message');
 const iconHelp = document.getElementById('icon-help');
 const failedImages = new Set();
+const allTreatmentsFixedMessage = 'すべて固定中です。固定を外すと演出を変えられます。';
 let imageRequest = 0;
 let previewObjectUrl;
+let saveIconLock;
 
 function updateRerollAvailability() {
   const allFixed = iconLockFields.childElementCount > 0 && !iconLockFields.querySelector('input:not(:checked)');
@@ -466,18 +468,24 @@ function updateRerollAvailability() {
   return allFixed;
 }
 
-iconLockFields.addEventListener('change', () => {
+iconLockFields.addEventListener('change', event => {
   if (iconLockFields.disabled) return;
-  iconMessage.textContent = updateRerollAvailability() ? 'すべて固定中です。固定を外すと演出を変えられます。' : '';
+  const index = Array.from(iconLockFields.querySelectorAll('input')).indexOf(event.target);
+  if (index < 0) return;
+  const saved = saveIconLock?.(index, event.target.checked);
+  const allFixed = updateRerollAvailability();
+  iconMessage.textContent = !saved ? 'ブラウザーに固定を保存できませんでした。'
+    : allFixed ? allTreatmentsFixedMessage : '';
 });
 
 function showIconLocks(captions) {
   if (!iconLockFields.childElementCount) {
-    for (const {text} of captions) {
+    for (const {text, fixed} of captions) {
       const label = document.createElement('label');
       label.className = 'icon-lock-row';
       const input = document.createElement('input');
       input.type = 'checkbox';
+      input.checked = Boolean(fixed);
       const caption = document.createElement('span');
       caption.textContent = text;
       const treatment = document.createElement('small');
@@ -507,6 +515,7 @@ function clearImagePreview() {
   iconLocks.hidden = true;
   iconLocks.open = false;
   iconLockFields.replaceChildren();
+  saveIconLock = undefined;
   if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
   previewObjectUrl = undefined;
 }
@@ -539,12 +548,14 @@ async function loadDialogImage(url, filename, refresh = false) {
   let pendingObjectUrl;
   let onShown;
   let captions;
+  let saveLock;
   try {
     let source;
     if (createSource) {
-      pendingObjectUrl = await url((markShown, shownCaptions) => {
+      pendingObjectUrl = await url((markShown, shownCaptions, saveShownLock) => {
         onShown = markShown;
         captions = shownCaptions;
+        saveLock = saveShownLock;
       }, fixed);
       if (!isCurrent()) return;
       source = pendingObjectUrl;
@@ -571,6 +582,7 @@ async function loadDialogImage(url, filename, refresh = false) {
     pendingObjectUrl = undefined;
     if (!createSource) failedImages.delete(url);
     onShown?.();
+    saveIconLock = saveLock;
     if (captions) showIconLocks(captions);
   } catch {
     if (!isCurrent()) return;
@@ -587,7 +599,7 @@ async function loadDialogImage(url, filename, refresh = false) {
     if (isCurrent()) {
       iconLockFields.disabled = false;
       iconReroll.removeAttribute('aria-busy');
-      updateRerollAvailability();
+      if (updateRerollAvailability() && !iconMessage.textContent) iconMessage.textContent = allTreatmentsFixedMessage;
     }
   }
 }
