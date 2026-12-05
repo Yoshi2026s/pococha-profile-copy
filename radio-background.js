@@ -4,7 +4,9 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const width = 1080;
   const height = 1920;
   const titleText = 'ボイス認証枠';
-  const thanksLines = ['いつもありがとうございます。'];
+  const thanksBlock = {
+    key: 'thanks', lines: ['いつもありがとうございます。'], x: 114, y: 551, w: 708, h: 58, size: 46
+  };
 
   const mincho = '"Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif';
   const gothic = '"Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif';
@@ -44,7 +46,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         {key: 'box', lines: ['ボックス開封はご自由に'], x: 162, y: 323, w: 552, h: 52, size: 47, icon: '🎁'},
         {key: 'meter', lines: ['E帯にいる間だけ', 'メーターをやっています'], x: 142, y: 381, w: 572, h: 80, size: 49, icon: '📻'},
         {key: 'comments', lines: ['作業中のためコメントに', '対応できません'], x: 148, y: 467, w: 592, h: 80, size: 48, icon: '☕'},
-        {key: 'thanks', lines: thanksLines, x: 154, y: 553, w: 653, h: 54, size: 43, icon: '✨'}
+        {...thanksBlock, icon: '✨'}
       ]
     }],
     [162, {
@@ -56,7 +58,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         {key: 'box', lines: ['ボックス、開けていいよ！'], x: 170, y: 324, w: 622, h: 51, size: 52, icon: '🍓', tilt: 0.5},
         {key: 'comments', lines: ['いま作業中だから', 'コメントには返せないよ'], x: 146, y: 381, w: 662, h: 80, size: 54, icon: '🐰', tilt: -0.4},
         {key: 'meter', lines: ['メーターをやるのは', 'E帯のときだけだよ'], x: 192, y: 467, w: 621, h: 80, size: 56, icon: '✨', tilt: 0.5},
-        {key: 'thanks', lines: thanksLines, x: 160, y: 553, w: 657, h: 54, size: 43, icon: '💗'}
+        {...thanksBlock, icon: '💗'}
       ]
     }],
     [163, {
@@ -68,7 +70,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         {key: 'meter', lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 185, y: 323, w: 608, h: 80, size: 51, icon: '🌄'},
         {key: 'box', lines: ['どなたでもボックス開封歓迎！'], x: 158, y: 409, w: 642, h: 52, size: 48, icon: '🎐'},
         {key: 'comments', lines: ['コメントへの返信は', '作業中のためできません'], x: 172, y: 467, w: 634, h: 80, size: 50, icon: '🍂'},
-        {key: 'thanks', lines: thanksLines, x: 166, y: 553, w: 651, h: 54, size: 43, icon: '🍵'}
+        {...thanksBlock, icon: '🍵'}
       ]
     }],
     [164, {
@@ -80,7 +82,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         {key: 'title', title: true, x: 145, y: 302, w: 508, h: 69, size: 80, icon: '🎧', tilt: -1},
         {key: 'meter', lines: ['E帯限定で', 'メーターやります'], x: 139, y: 378, w: 658, h: 80, size: 61, icon: '⚡', edge: '#d9ff4d'},
         {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 192, y: 465, w: 628, h: 80, size: 57, icon: '🔇', edge: '#dba0ff'},
-        {key: 'thanks', lines: thanksLines, x: 166, y: 552, w: 654, h: 54, size: 43, icon: '🙌'}
+        {...thanksBlock, icon: '🙌'}
       ]
     }]
   ]);
@@ -613,11 +615,13 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   }
 
   function drawBlock(ctx, design, block, treatment) {
-    const {x, y, w, h, icon, endIcon, title: featured = false, tilt = 0, edge} = block;
+    const {x, y, w, h, icon, endIcon, title = false, tilt = 0, edge} = block;
+    const thanks = block.key === thanksBlock.key;
+    const featured = title || thanks;
     const colors = featured ? design.title : design.palette;
     const palette = edge ? {...colors, edge} : colors;
     const finish = finishes[design.frame];
-    const lines = featured ? [titleText] : block.lines;
+    const lines = title ? [titleText] : block.lines;
     ctx.save();
     ctx.translate(x + w / 2, y + h / 2);
     ctx.rotate(tilt * Math.PI / 180);
@@ -626,11 +630,11 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.rect(0, 0, w, h);
     ctx.clip();
 
-    const iconSize = featured ? Math.min(58, h * 0.4) : 38;
-    const pad = design.frame === 'sticker' ? 42 : 34;
-    const left = pad + iconSize + 14;
+    const iconSize = thanks ? 27 : title ? Math.min(58, h * 0.4) : 38;
+    const pad = thanks ? 26 : design.frame === 'sticker' ? 42 : 34;
+    const left = pad + iconSize + (thanks ? 7 : 14);
     const right = w - pad - (endIcon ? iconSize + 14 : 0);
-    const align = featured && design.frame === 'neon' ? 'center' : design.align;
+    const align = title && design.frame === 'neon' ? 'center' : design.align;
     const textX = align === 'left' ? left : align === 'right' ? right : (left + right) / 2;
     ctx.textBaseline = 'middle';
 
