@@ -70,9 +70,10 @@ dialog img {display:block;width:100%;max-height:56vh;object-fit:contain}
 .dialog-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .dialog-actions a {display:grid;place-items:center;min-height:48px;border-radius:9px;background:#e2daff;color:#241439;font-weight:bold}
 #icon-dialog .dialog-actions {grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
-#icon-reroll {background:#373c53;color:#fff}
-#icon-reroll[aria-disabled="true"] {opacity:.65;cursor:not-allowed}
+#icon-reroll,.icon-caption-reroll {background:#373c53;color:#fff}
+#icon-reroll[aria-disabled="true"],.icon-caption-reroll[aria-disabled="true"] {opacity:.65;cursor:not-allowed}
 #icon-reroll[aria-busy="true"] {cursor:wait}
+#icon-reroll span {white-space:nowrap}
 #icon-locks,#icon-presets {margin-top:8px;border-top:1px solid #555970}
 #icon-save-preset {width:100%;margin-bottom:8px}
 #icon-preset-list:not([hidden]) {display:grid;gap:8px}
@@ -88,10 +89,12 @@ dialog img {display:block;width:100%;max-height:56vh;object-fit:contain}
 #icon-presets button[aria-disabled="true"] {opacity:.65;cursor:not-allowed}
 #icon-preset-message:empty {display:none}
 #icon-lock-fields {margin:0;padding:0;border:0;min-inline-size:0}
-.icon-lock-row {display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 8px;border-bottom:1px solid #555970;cursor:pointer}
+.icon-lock-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #555970}
+.icon-lock-row label {display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer}
 .icon-lock-row input {width:20px;height:20px;flex:none;accent-color:#e2daff}
-.icon-lock-row span {overflow-wrap:anywhere}
+.icon-lock-row span {min-width:0;overflow-wrap:anywhere}
 .icon-lock-treatment {display:block;color:#ddd8ee;font-size:13px}
+.icon-caption-reroll {min-width:48px;padding:0 8px;white-space:nowrap}
 dialog [hidden] {display:none}
 .dialog-actions > :only-child,#icon-download[hidden] + button {grid-column:1/-1}
 </style>
@@ -122,10 +125,14 @@ dialog [hidden] {display:none}
   <img id="icon-preview" alt="" hidden>
   <p id="icon-help" class="note" hidden>iPhoneでは、画像を長押しすると写真に保存できる場合があります。</p>
   <div class="dialog-actions">
-    <button id="icon-reroll" type="button" hidden>演出を引き直す</button>
+    <button id="icon-reroll" type="button" hidden>全体を<wbr><span>引き直す</span></button>
     <a id="icon-download" hidden>PNGを保存</a>
     <button id="icon-close" type="button">閉じる</button>
   </div>
+  <details id="icon-locks" hidden>
+    <summary>文章ごとに引き直す・固定する</summary>
+    <fieldset id="icon-lock-fields" aria-label="文章ごとの演出"></fieldset>
+  </details>
   <details id="icon-presets" hidden>
     <summary>組み合わせを保存・呼び出し</summary>
     <form id="icon-preset-create">
@@ -158,10 +165,6 @@ dialog [hidden] {display:none}
     </div>
     <p id="icon-preset-message" class="note" role="status"></p>
   </details>
-  <details id="icon-locks" hidden>
-    <summary>文章ごとの演出を固定</summary>
-    <fieldset id="icon-lock-fields" aria-label="演出を固定する文章"></fieldset>
-  </details>
 </dialog>
 <dialog id="manual-copy-dialog" aria-labelledby="manual-copy-title" aria-describedby="manual-copy-help">
   <h2 id="manual-copy-title">ファミリー説明を手動でコピー</h2>
@@ -185,7 +188,7 @@ dialog [hidden] {display:none}
     </div>
   </form>
 </dialog>
-<script src="./radio-background.js?v=19"></script>
+<script src="./radio-background.js?v=20"></script>
 <script>
 const entries = [
   ["ハンマーひより","靴の修理を勉強中のひよりです。初めての接客で「ほつれは二センチまで直せます」を「二メートルまで」と言い間違えました。師匠がすぐに「靴は片方ずつお持ちください」。🥾\n\n測るときの小ワザ。定規の端が欠けていたら、1センチの目盛りから測れます。縫い目の端が3センチの位置なら、3から1を引いて2センチ。二メートルの仕事は、まだ受け付けていません。🔨","修理前のぴかぴか","靴の修理を勉強しているひよりの部屋です。長く履いた一足や、残しておきたい傷の話を聞かせてください。二センチのほつれを「二メートル」と言い間違えた話も、たまに出ます。","思い出の靴を一足教えてもらい、名前入りの修理札風イラストにします。"],
@@ -521,6 +524,7 @@ const iconHelp = document.getElementById('icon-help');
 const failedImages = new Set();
 const allTreatmentsFixedMessage = 'すべて固定中です。固定を外すと演出を変えられます。';
 let imageRequest = 0;
+let iconImageBusy = false;
 let previewObjectUrl;
 let saveIconLock;
 let iconPresetState;
@@ -528,13 +532,19 @@ let iconPresetEntries = [];
 let presetEditTarget;
 
 function updateRerollAvailability() {
-  const allFixed = iconLockFields.childElementCount > 0 && !iconLockFields.querySelector('input:not(:checked)');
-  iconReroll.setAttribute('aria-disabled', String(iconLockFields.disabled || allFixed));
+  const locks = iconLockFields.querySelectorAll('input');
+  const allFixed = locks.length > 0 && Array.from(locks).every(input => input.checked);
+  iconReroll.setAttribute('aria-disabled', String(iconImageBusy || allFixed));
+  iconLockFields.querySelectorAll('.icon-caption-reroll').forEach((button, index) => {
+    const input = locks[index];
+    input.disabled = iconImageBusy;
+    button.setAttribute('aria-disabled', String(iconImageBusy || input.checked));
+  });
   return allFixed;
 }
 
 iconLockFields.addEventListener('change', event => {
-  if (iconLockFields.disabled) return;
+  if (iconImageBusy) return;
   const index = Array.from(iconLockFields.querySelectorAll('input')).indexOf(event.target);
   if (index < 0) return;
   const saved = saveIconLock?.(index, event.target.checked);
@@ -544,7 +554,7 @@ iconLockFields.addEventListener('change', event => {
 });
 
 function updatePresetControls() {
-  const busy = iconLockFields.disabled;
+  const busy = iconImageBusy;
   const editing = Boolean(presetEditTarget);
   const selected = Boolean(iconPresetChoice.value);
   const alreadySaved = iconPresetEntries.some(entry => entry.id === iconPresetState?.id);
@@ -610,7 +620,7 @@ iconRenamePreset.addEventListener('click', () => {
 
 iconPresetRenameForm.addEventListener('submit', event => {
   event.preventDefault();
-  if (!iconDialog.open || iconLockFields.disabled || !presetEditTarget || iconPresetRenameForm.hidden) return;
+  if (!iconDialog.open || iconImageBusy || !presetEditTarget || iconPresetRenameForm.hidden) return;
   const target = presetEditTarget;
   const saved = iconPresetState.rename(target, iconPresetNewName.value);
   if (saved) closePresetEditor();
@@ -632,7 +642,7 @@ iconDeletePreset.addEventListener('click', () => {
 });
 
 iconConfirmDelete.addEventListener('click', () => {
-  if (!iconDialog.open || iconLockFields.disabled || !presetEditTarget || iconPresetDeletePanel.hidden) return;
+  if (!iconDialog.open || iconImageBusy || !presetEditTarget || iconPresetDeletePanel.hidden) return;
   const removed = iconPresetState.remove(presetEditTarget);
   if (removed) closePresetEditor();
   showIconPresets(iconPresetState);
@@ -653,22 +663,34 @@ iconCancelDelete.addEventListener('click', () => {
 
 function showIconLocks(captions) {
   if (!iconLockFields.childElementCount) {
-    for (const {text} of captions) {
+    for (const [index, {text}] of captions.entries()) {
+      const row = document.createElement('div');
+      row.className = 'icon-lock-row';
       const label = document.createElement('label');
-      label.className = 'icon-lock-row';
       const input = document.createElement('input');
       input.type = 'checkbox';
+      input.setAttribute('aria-label', text + 'の演出を固定');
       const caption = document.createElement('span');
       caption.textContent = text;
       const treatment = document.createElement('small');
       treatment.className = 'icon-lock-treatment';
+      treatment.id = 'icon-caption-treatment-' + index;
+      treatment.setAttribute('aria-live', 'polite');
       caption.append(treatment);
       label.append(input, caption);
-      iconLockFields.append(label);
+      const reroll = document.createElement('button');
+      reroll.type = 'button';
+      reroll.className = 'icon-caption-reroll';
+      reroll.textContent = '引き直す';
+      reroll.dataset.index = index;
+      reroll.setAttribute('aria-label', text + 'の演出を引き直す');
+      reroll.setAttribute('aria-describedby', treatment.id);
+      row.append(label, reroll);
+      iconLockFields.append(row);
     }
   }
   iconLockFields.querySelectorAll('.icon-lock-treatment').forEach((node, index) => {
-    node.textContent = captions[index].treatment;
+    if (node.textContent !== captions[index].treatment) node.textContent = captions[index].treatment;
   });
   iconLockFields.querySelectorAll('input').forEach((input, index) => {
     input.checked = Boolean(captions[index].fixed);
@@ -681,6 +703,7 @@ iconDialog.addEventListener('close', () => {
   if (iconDialog.open) return;
   imageRequest++;
   iconReroll.onclick = null;
+  iconLockFields.onclick = null;
   iconLoadPreset.onclick = null;
   clearImagePreview();
 });
@@ -715,6 +738,12 @@ function openImage(title, url, filename) {
       loadDialogImage(url, filename, {refresh: true});
     }
   } : null;
+  iconLockFields.onclick = createSource ? event => {
+    const button = event.target.closest('.icon-caption-reroll');
+    if (iconDialog.open && !iconImageBusy && button?.getAttribute('aria-disabled') === 'false') {
+      loadDialogImage(url, filename, {refresh: true, captionIndex: Number(button.dataset.index)});
+    }
+  } : null;
   iconLoadPreset.onclick = createSource ? () => {
     if (iconDialog.open && !iconPresets.hidden && iconLoadPreset.getAttribute('aria-disabled') !== 'true') {
       loadDialogImage(url, filename, {refresh: true, preset: iconPresetChoice.value});
@@ -724,15 +753,15 @@ function openImage(title, url, filename) {
   return loadDialogImage(url, filename);
 }
 
-async function loadDialogImage(url, filename, {refresh = false, preset} = {}) {
+async function loadDialogImage(url, filename, {refresh = false, preset, captionIndex} = {}) {
   const request = ++imageRequest;
   const isCurrent = () => request === imageRequest && iconDialog.open;
   const createSource = typeof url === 'function';
   const fixed = refresh ? Array.from(iconLockFields.querySelectorAll('input'), input => input.checked) : undefined;
-  iconLockFields.disabled = true;
+  iconImageBusy = true;
+  updateRerollAvailability();
   updatePresetControls();
   iconReroll.setAttribute('aria-busy', 'true');
-  iconReroll.setAttribute('aria-disabled', 'true');
   iconPresetMessage.textContent = preset ? '組み合わせを呼び出しています…' : '';
   iconMessage.textContent = preset ? '' : refresh ? '別の演出を作成しています…'
     : createSource ? 'ラジオ背景を作成しています…' : '画像を読み込んでいます…';
@@ -749,7 +778,7 @@ async function loadDialogImage(url, filename, {refresh = false, preset} = {}) {
         captions = shownCaptions;
         saveLock = saveShownLock;
         presets = shownPresets;
-      }, fixed, preset);
+      }, fixed, preset, captionIndex);
       if (!isCurrent()) return;
       source = pendingObjectUrl;
     } else {
@@ -801,7 +830,7 @@ async function loadDialogImage(url, filename, {refresh = false, preset} = {}) {
   } finally {
     if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
     if (isCurrent()) {
-      iconLockFields.disabled = false;
+      iconImageBusy = false;
       iconReroll.removeAttribute('aria-busy');
       updatePresetControls();
       if (updateRerollAvailability() && !iconMessage.textContent) iconMessage.textContent = allTreatmentsFixedMessage;
@@ -1120,7 +1149,8 @@ function buildRow(index) {
     radio.textContent = 'ラジオ背景';
     radio.setAttribute('aria-label', name + 'のラジオ背景を開く');
     radio.addEventListener('click', () => openImage(name + 'のラジオ背景',
-      (receiveOnShown, fixed, preset) => createRadioBackground(number, receiveOnShown, fixed, preset), number + '-' + name + '-ラジオ背景.png'));
+      (receiveOnShown, fixed, preset, captionIndex) => createRadioBackground(number, receiveOnShown, fixed, preset, captionIndex),
+      number + '-' + name + '-ラジオ背景.png'));
     cardTools.append(radio);
   }
   const edit = document.createElement('button');
