@@ -85,6 +85,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const unsavedLocks = new Map();
   const lockKey = (id, block) => `pococha-profile-copy:radio-locks:v1:${id}:${block.key}`;
   const presetPrefix = id => `pococha-profile-copy:radio-presets:v1:${id}:`;
+  const presetNameKey = (id, signature) => `pococha-profile-copy:radio-preset-names:v1:${id}:${signature}`;
   const presetBlockKeys = ['title', 'box', 'meter', 'comments'];
   const treatments = ['sign', 'ribbon', 'speech', 'marker', 'rail', 'direct'];
   const treatmentLabels = {
@@ -135,6 +136,21 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     return Number.isFinite(time) && time > 0 ? time : 0;
   }
 
+  function writePresetName(id, signature, name) {
+    const key = presetNameKey(id, signature);
+    const trimmed = name.trim();
+    if (trimmed) localStorage.setItem(key, trimmed);
+    else localStorage.removeItem(key);
+  }
+
+  function clearPresetName(id, signature) {
+    try {
+      localStorage.removeItem(presetNameKey(id, signature));
+    } catch {
+      // A leftover name is invisible without the entry and is replaced on save.
+    }
+  }
+
   function savedPresets(id, blocks) {
     const prefix = presetPrefix(id);
     try {
@@ -147,7 +163,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         const time = storedPresetTime(key);
         if (!choices || !time) continue;
         const label = choices.map(choice => presetLabels[choice] ?? treatmentLabels[choice]).join('・');
-        entries.push({id: signature, label, time});
+        const name = localStorage.getItem(presetNameKey(id, signature)) ?? '';
+        entries.push({id: signature, label, name, time});
       }
       return entries.sort((a, b) => b.time - a.time || a.id.localeCompare(b.id));
     } catch {
@@ -155,14 +172,43 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     }
   }
 
-  function savePreset(id, signature) {
+  function savePreset(id, signature, name = '') {
     const key = presetPrefix(id) + signature;
     try {
-      if (!storedPresetTime(key)) localStorage.setItem(key, String(Date.now()));
+      if (storedPresetTime(key)) return 'exists';
+      // The numeric entry is published last so old tabs can still read it.
+      writePresetName(id, signature, name);
+      try {
+        localStorage.setItem(key, String(Date.now()));
+      } catch {
+        if (!storedPresetTime(key)) clearPresetName(id, signature);
+        return false;
+      }
+      return 'saved';
+    } catch {
+      return false;
+    }
+  }
+
+  function renamePreset(id, signature, name) {
+    const key = presetPrefix(id) + signature;
+    try {
+      if (!storedPresetTime(key)) return false;
+      writePresetName(id, signature, name);
       return true;
     } catch {
       return false;
     }
+  }
+
+  function deletePreset(id, signature) {
+    try {
+      localStorage.removeItem(presetPrefix(id) + signature);
+    } catch {
+      return false;
+    }
+    clearPresetName(id, signature);
+    return true;
   }
 
   function chooseTreatments(count, previous) {
@@ -544,7 +590,13 @@ const {hasRadioBackground, createRadioBackground} = (() => {
           fixed: reserved[index] === choices[index]
         })),
         (index, locked) => saveLock(id, design.blocks[index], locked ? choices[index] : null),
-        {id: signature, list: () => savedPresets(id, design.blocks), save: () => savePreset(id, signature)}
+        {
+          id: signature,
+          list: () => savedPresets(id, design.blocks),
+          save: name => savePreset(id, signature, name),
+          rename: (saved, name) => renamePreset(id, saved, name),
+          remove: saved => deletePreset(id, saved)
+        }
       );
     }
     return URL.createObjectURL(png);
