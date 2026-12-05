@@ -12,7 +12,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
 
   // Registration numbers identify artwork even when a display name is edited.
   // Each block defines a sign and its line breaks in artwork coordinates.
-  // Leave space for the stream header, the upper-right box and the comments below.
+  // Leave space for the stream header, right-side events and box, and comments below.
   // Keep signs inset for tall screens that crop the background at the sides.
   const designs = new Map([
     [161, {
@@ -20,7 +20,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#342c17f5', bottom: '#171c13f5', edge: '#cb9e53', ink: '#fff2ce', shade: '#120a04'},
       title: {top: '#574322', bottom: '#211707', edge: '#f1ca77', ink: '#fff2cf', shade: '#684024'},
       blocks: [
-        {title: true, x: 130, y: 310, w: 602, h: 140, size: 87, icon: '🎙️'},
+        {title: true, x: 130, y: 337, w: 602, h: 134, size: 87, icon: '🎙️'},
         {lines: ['ボックスはご自由に'], x: 142, y: 489, w: 555, h: 92, size: 47, icon: '🎁'},
         {lines: ['E帯にいる間だけ', 'メーターをやっています'], x: 142, y: 605, w: 548, h: 122, size: 51, icon: '📻'},
         {lines: ['作業中のためコメントに', '対応できません'], x: 142, y: 751, w: 532, h: 125, size: 48, icon: '☕'}
@@ -31,10 +31,10 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#fff9ff', bottom: '#fbe6fafb', edge: '#be6fa0', ink: '#662b56', shade: '#72396a65'},
       title: {top: '#fff9fa', bottom: '#ffcce8', edge: '#de78ac', ink: '#8d255d', shade: '#a0457b85'},
       blocks: [
-        {title: true, x: 142, y: 318, w: 654, h: 140, size: 88, icon: '💖', endIcon: '🌸', tilt: -2},
+        {title: true, x: 142, y: 340, w: 654, h: 120, size: 88, icon: '💖', endIcon: '🌸', tilt: -2},
         {lines: ['ボックス、自由に使ってね！'], x: 161, y: 489, w: 629, h: 105, size: 52, icon: '🍓', tilt: 2},
-        {lines: ['いま作業中だから', 'コメントには返せないよ'], x: 137, y: 635, w: 700, h: 124, size: 54, icon: '🐰', tilt: -3},
-        {lines: ['メーターをやるのは', 'E帯のときだけだよ'], x: 246, y: 808, w: 681, h: 125, size: 56, icon: '✨', tilt: 2}
+        {lines: ['いま作業中だから', 'コメントには返せないよ'], x: 137, y: 635, w: 676, h: 124, size: 54, icon: '🐰', tilt: -3},
+        {lines: ['メーターをやるのは', 'E帯のときだけだよ'], x: 193, y: 808, w: 622, h: 125, size: 56, icon: '✨', tilt: 2}
       ]
     }],
     [163, {
@@ -42,10 +42,10 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#102e36ec', bottom: '#09212aeb', edge: '#ffb072', ink: '#fff4de', shade: '#071c22cf'},
       title: {top: '#452a2c', bottom: '#221d2b', edge: '#ffc692', ink: '#fff2d6', shade: '#dd71438c'},
       blocks: [
-        {title: true, x: 153, y: 272, w: 648, h: 128, size: 87, icon: '🍁', endIcon: '🍁'},
-        {lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 194, y: 432, w: 596, h: 120, size: 51, icon: '🌄'},
-        {lines: ['どなたでもボックスをどうぞ'], x: 155, y: 574, w: 643, h: 95, size: 48, icon: '🎐'},
-        {lines: ['コメントへの返信は', '作業中のためできません'], x: 176, y: 795, w: 728, h: 122, size: 50, icon: '🍂'}
+        {title: true, x: 153, y: 337, w: 648, h: 126, size: 87, icon: '🍁', endIcon: '🍁'},
+        {lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 194, y: 482, w: 596, h: 114, size: 51, icon: '🌄'},
+        {lines: ['どなたでもボックスをどうぞ'], x: 155, y: 616, w: 643, h: 90, size: 48, icon: '🎐'},
+        {lines: ['コメントへの返信は', '作業中のためできません'], x: 162, y: 795, w: 654, h: 122, size: 50, icon: '🍂'}
       ]
     }],
     [164, {
@@ -55,8 +55,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       blocks: [
         {title: true, x: 155, y: 416, w: 637, h: 139, size: 95, icon: '🎧', tilt: -4},
         {lines: ['E帯限定で', 'メーターやります'], x: 133, y: 578, w: 662, h: 121, size: 61, icon: '⚡', edge: '#d9ff4d'},
-        {lines: ['コメント対応不可', 'ただいま作業中'], x: 232, y: 720, w: 693, h: 116, size: 57, icon: '🔇', edge: '#dba0ff'},
-        {lines: ['ボックス利用は自由'], x: 153, y: 857, w: 710, h: 98, size: 60, icon: '💎'}
+        {lines: ['コメント対応不可', 'ただいま作業中'], x: 199, y: 720, w: 621, h: 116, size: 57, icon: '🔇', edge: '#dba0ff'},
+        {lines: ['ボックス利用は自由'], x: 153, y: 857, w: 668, h: 98, size: 60, icon: '💎'}
       ]
     }]
   ]);
