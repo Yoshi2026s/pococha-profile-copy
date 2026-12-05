@@ -96,7 +96,7 @@ dialog [hidden] {display:none}
 .dialog-actions > :only-child,#icon-download[hidden] + button {grid-column:1/-1}
 </style>
 <h1><span>ポコチャ</span> <span>プロフィール・</span><wbr><span>ファミリー文例集</span></h1>
-<p class="note">架空の164人の文例です。プロフィールは編集して、このブラウザーに保存できます。ファミリー紹介文とコア特典はまとめてコピーできます。アラン、お餅ちゃん、ガヤさん、ケンティーのラジオ背景は開くたびに文字の演出が変わり、表示中の画像をPNGで保存できます。</p>
+<p class="note">架空の164人の文例です。プロフィールは編集して、このブラウザーに保存できます。ファミリー紹介文とコア特典はまとめてコピーできます。アラン、お餅ちゃん、ガヤさん、ケンティーのラジオ背景は、開くたびに固定していない文章の演出がランダムに変わります。表示中の画像はPNGで保存できます。</p>
 <div class="search" role="search">
   <label for="entry-search">文例を探す</label>
   <div class="search-controls">
@@ -122,7 +122,7 @@ dialog [hidden] {display:none}
   <img id="icon-preview" alt="" hidden>
   <p id="icon-help" class="note" hidden>iPhoneでは、画像を長押しすると写真に保存できる場合があります。</p>
   <div class="dialog-actions">
-    <button id="icon-reroll" type="button" hidden>別の演出</button>
+    <button id="icon-reroll" type="button" hidden>演出を引き直す</button>
     <a id="icon-download" hidden>PNGを保存</a>
     <button id="icon-close" type="button">閉じる</button>
   </div>
@@ -185,7 +185,7 @@ dialog [hidden] {display:none}
     </div>
   </form>
 </dialog>
-<script src="./radio-background.js?v=18"></script>
+<script src="./radio-background.js?v=19"></script>
 <script>
 const entries = [
   ["ハンマーひより","靴の修理を勉強中のひよりです。初めての接客で「ほつれは二センチまで直せます」を「二メートルまで」と言い間違えました。師匠がすぐに「靴は片方ずつお持ちください」。🥾\n\n測るときの小ワザ。定規の端が欠けていたら、1センチの目盛りから測れます。縫い目の端が3センチの位置なら、3から1を引いて2センチ。二メートルの仕事は、まだ受け付けていません。🔨","修理前のぴかぴか","靴の修理を勉強しているひよりの部屋です。長く履いた一足や、残しておきたい傷の話を聞かせてください。二センチのほつれを「二メートル」と言い間違えた話も、たまに出ます。","思い出の靴を一足教えてもらい、名前入りの修理札風イラストにします。"],
