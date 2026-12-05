@@ -3,12 +3,7 @@
 const {hasRadioBackground, createRadioBackground} = (() => {
   const width = 1080;
   const height = 1920;
-  const messages = [
-    'ラジオ認証枠',
-    'ご自由にボックスどうぞ',
-    'E帯の時だけメーターやってます',
-    '作業中でコメント対応できません'
-  ];
+  const titleText = 'ボイス認証枠';
 
   const mincho = '"Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif';
   const gothic = '"Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif';
@@ -16,17 +11,17 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const emojiFont = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 
   // Registration numbers identify artwork even when a display name is edited.
-  // Each block places one of the four shared messages in artwork coordinates.
+  // Each block defines a sign and its line breaks in artwork coordinates.
   const designs = new Map([
     [161, {
       font: mincho, frame: 'brass', align: 'left',
       palette: {top: '#342c17f5', bottom: '#171c13f5', edge: '#cb9e53', ink: '#fff2ce', shade: '#120a04'},
       title: {top: '#574322', bottom: '#211707', edge: '#f1ca77', ink: '#fff2cf', shade: '#684024'},
       blocks: [
-        {message: 0, x: 70, y: 326, w: 632, h: 157, size: 89, icon: '🎙️'},
-        {message: 1, x: 81, y: 557, w: 592, h: 95, size: 47, icon: '🎁'},
-        {message: 2, x: 81, y: 680, w: 555, h: 131, size: 52, icon: '📻', split: 6},
-        {message: 3, x: 81, y: 843, w: 531, h: 128, size: 48, icon: '☕', split: 8}
+        {title: true, x: 70, y: 326, w: 632, h: 157, size: 89, icon: '🎙️'},
+        {lines: ['ボックスはご自由に'], x: 81, y: 557, w: 592, h: 95, size: 47, icon: '🎁'},
+        {lines: ['E帯にいる間だけ', 'メーターをやっています'], x: 81, y: 680, w: 555, h: 131, size: 52, icon: '📻'},
+        {lines: ['作業中のためコメントに', '対応できません'], x: 81, y: 843, w: 531, h: 128, size: 48, icon: '☕'}
       ]
     }],
     [162, {
@@ -34,10 +29,10 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#fff9ff', bottom: '#fbe6fafb', edge: '#be6fa0', ink: '#662b56', shade: '#72396a65'},
       title: {top: '#fff9fa', bottom: '#ffcce8', edge: '#de78ac', ink: '#8d255d', shade: '#a0457b85'},
       blocks: [
-        {message: 0, x: 103, y: 307, w: 874, h: 160, size: 105, icon: '💖', endIcon: '🌸', tilt: -2},
-        {message: 1, x: 191, y: 513, w: 761, h: 107, size: 60, icon: '🍓', tilt: 2},
-        {message: 3, x: 92, y: 666, w: 722, h: 144, size: 54, icon: '🐰', split: 8, tilt: -3},
-        {message: 2, x: 291, y: 852, w: 683, h: 128, size: 59, icon: '✨', split: 6, tilt: 2}
+        {title: true, x: 103, y: 307, w: 874, h: 160, size: 105, icon: '💖', endIcon: '🌸', tilt: -2},
+        {lines: ['ボックス、自由に使ってね！'], x: 191, y: 513, w: 761, h: 107, size: 60, icon: '🍓', tilt: 2},
+        {lines: ['いま作業中だから', 'コメントには返せないよ'], x: 92, y: 666, w: 722, h: 144, size: 54, icon: '🐰', tilt: -3},
+        {lines: ['メーターをやるのは', 'E帯のときだけだよ'], x: 291, y: 852, w: 683, h: 128, size: 59, icon: '✨', tilt: 2}
       ]
     }],
     [163, {
@@ -45,10 +40,10 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#102e36ec', bottom: '#09212aeb', edge: '#ffb072', ink: '#fff4de', shade: '#071c22cf'},
       title: {top: '#452a2c', bottom: '#221d2b', edge: '#ffc692', ink: '#fff2d6', shade: '#dd71438c'},
       blocks: [
-        {message: 0, x: 163, y: 265, w: 754, h: 142, size: 93, icon: '🍁', endIcon: '🍁'},
-        {message: 2, x: 127, y: 1150, w: 826, h: 139, size: 53, icon: '🌄', split: 6},
-        {message: 1, x: 209, y: 1321, w: 662, h: 96, size: 49, icon: '🎐'},
-        {message: 3, x: 103, y: 1450, w: 874, h: 105, size: 48, icon: '🍂'}
+        {title: true, x: 163, y: 265, w: 754, h: 142, size: 93, icon: '🍁', endIcon: '🍁'},
+        {lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 127, y: 1150, w: 826, h: 139, size: 53, icon: '🌄'},
+        {lines: ['どなたでもボックスをどうぞ'], x: 209, y: 1321, w: 662, h: 96, size: 49, icon: '🎐'},
+        {lines: ['コメントへの返信は', '作業中のためできません'], x: 103, y: 1450, w: 874, h: 128, size: 48, icon: '🍂'}
       ]
     }],
     [164, {
@@ -56,10 +51,10 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#191344ef', bottom: '#080524f5', edge: '#5aefff', ink: '#e9fbff', shade: '#3dd7ffac'},
       title: {top: '#302050', bottom: '#0c0926', edge: '#d9ff4d', ink: '#f4ffb7', shade: '#7bf32cc7'},
       blocks: [
-        {message: 0, x: 211, y: 561, w: 802, h: 171, size: 112, icon: '🎧', tilt: -4},
-        {message: 2, x: 60, y: 799, w: 751, h: 152, size: 64, icon: '⚡', split: 6, edge: '#d9ff4d'},
-        {message: 3, x: 225, y: 994, w: 790, h: 138, size: 55, icon: '🔇', split: 8, edge: '#dba0ff'},
-        {message: 1, x: 96, y: 1176, w: 745, h: 107, size: 62, icon: '💎'}
+        {title: true, x: 211, y: 561, w: 802, h: 171, size: 112, icon: '🎧', tilt: -4},
+        {lines: ['E帯限定で', 'メーターやります'], x: 60, y: 799, w: 751, h: 152, size: 64, icon: '⚡', edge: '#d9ff4d'},
+        {lines: ['コメント対応不可', 'ただいま作業中'], x: 225, y: 994, w: 790, h: 138, size: 55, icon: '🔇', edge: '#dba0ff'},
+        {lines: ['ボックス利用は自由'], x: 96, y: 1176, w: 745, h: 107, size: 62, icon: '💎'}
       ]
     }]
   ]);
@@ -124,11 +119,9 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   }
 
   function drawBlock(ctx, design, block) {
-    const {x, y, w, h, icon, endIcon, split, message, tilt = 0, edge} = block;
-    const featured = message === 0;
+    const {x, y, w, h, icon, endIcon, title: featured = false, tilt = 0, edge} = block;
     const palette = featured ? design.title : design.palette;
-    const text = messages[message];
-    const lines = split ? [text.slice(0, split), text.slice(split)] : [text];
+    const lines = featured ? [titleText] : block.lines;
     ctx.save();
     ctx.translate(x + w / 2, y + h / 2);
     ctx.rotate(tilt * Math.PI / 180);
