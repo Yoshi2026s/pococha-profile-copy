@@ -84,11 +84,14 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const shownTreatments = new Map();
   const unsavedLocks = new Map();
   const lockKey = (id, block) => `pococha-profile-copy:radio-locks:v1:${id}:${block.key}`;
+  const presetPrefix = id => `pococha-profile-copy:radio-presets:v1:${id}:`;
+  const presetBlockKeys = ['title', 'box', 'meter', 'comments'];
   const treatments = ['sign', 'ribbon', 'speech', 'marker', 'rail', 'direct'];
   const treatmentLabels = {
     sign: '看板', ribbon: 'リボン', speech: '吹き出し', marker: '行ごとのマーカー',
     rail: '傍線付き字幕', direct: '縁取り直書き'
   };
+  const presetLabels = {marker: 'マーカー', rail: '傍線', direct: '直書き'};
 
   function restoreLocks(id, blocks) {
     return blocks.map(block => {
@@ -112,6 +115,52 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       return true;
     } catch {
       unsavedLocks.set(key, choice);
+      return false;
+    }
+  }
+
+  function encodePreset(blocks, choices) {
+    const byKey = new Map(blocks.map((block, index) => [block.key, choices[index]]));
+    return presetBlockKeys.map(key => byKey.get(key)).join(',');
+  }
+
+  function decodePreset(signature, blocks) {
+    const saved = signature.split(',');
+    if (saved.length !== presetBlockKeys.length || !saved.every(choice => treatments.includes(choice))) return null;
+    return blocks.map(block => saved[presetBlockKeys.indexOf(block.key)]);
+  }
+
+  function storedPresetTime(key) {
+    const time = Number(localStorage.getItem(key));
+    return Number.isFinite(time) && time > 0 ? time : 0;
+  }
+
+  function savedPresets(id, blocks) {
+    const prefix = presetPrefix(id);
+    try {
+      const entries = [];
+      for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (!key?.startsWith(prefix)) continue;
+        const signature = key.slice(prefix.length);
+        const choices = decodePreset(signature, blocks);
+        const time = storedPresetTime(key);
+        if (!choices || !time) continue;
+        const label = choices.map(choice => presetLabels[choice] ?? treatmentLabels[choice]).join('・');
+        entries.push({id: signature, label, time});
+      }
+      return entries.sort((a, b) => b.time - a.time || a.id.localeCompare(b.id));
+    } catch {
+      return [];
+    }
+  }
+
+  function savePreset(id, signature) {
+    const key = presetPrefix(id) + signature;
+    try {
+      if (!storedPresetTime(key)) localStorage.setItem(key, String(Date.now()));
+      return true;
+    } catch {
       return false;
     }
   }
@@ -458,10 +507,14 @@ const {hasRadioBackground, createRadioBackground} = (() => {
 
   const hasRadioBackground = number => designs.has(Number(number));
 
-  async function createRadioBackground(number, receiveOnShown, fixed) {
+  async function createRadioBackground(number, receiveOnShown, fixed, preset) {
     const id = Number(number);
     const design = designs.get(id);
     if (!design) throw new Error('Radio background unavailable');
+    const requested = preset ? decodePreset(preset, design.blocks) : null;
+    if (preset && (!requested || !storedPresetTime(presetPrefix(id) + preset))) {
+      throw new Error('Saved combination unavailable');
+    }
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -471,25 +524,29 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const image = await loadArtwork(id);
     ctx.drawImage(image, 0, 0, width, height);
     const previous = shownTreatments.get(id);
-    const isReroll = Boolean(fixed && previous);
+    const isReroll = Boolean(!requested && fixed && previous);
     const reserved = isReroll ? previous.map((choice, index) => fixed[index] ? choice : null)
       : restoreLocks(id, design.blocks);
-    const choices = isReroll || reserved.some(Boolean) ? chooseWithReservedTreatments(reserved, previous)
-      : chooseTreatments(design.blocks.length, previous);
+    const choices = requested ?? (isReroll || reserved.some(Boolean) ? chooseWithReservedTreatments(reserved, previous)
+      : chooseTreatments(design.blocks.length, previous));
     for (const [index, block] of design.blocks.entries()) drawBlock(ctx, design, block, choices[index]);
 
     const png = await new Promise((resolve, reject) => {
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png');
     });
-    receiveOnShown?.(
-      () => shownTreatments.set(id, choices),
-      design.blocks.map((block, index) => ({
-        text: block.title ? titleText : block.lines.join(''),
-        treatment: treatmentLabels[choices[index]],
-        fixed: Boolean(reserved[index])
-      })),
-      (index, locked) => saveLock(id, design.blocks[index], locked ? choices[index] : null)
-    );
+    if (receiveOnShown) {
+      const signature = encodePreset(design.blocks, choices);
+      receiveOnShown(
+        () => shownTreatments.set(id, choices),
+        design.blocks.map((block, index) => ({
+          text: block.title ? titleText : block.lines.join(''),
+          treatment: treatmentLabels[choices[index]],
+          fixed: reserved[index] === choices[index]
+        })),
+        (index, locked) => saveLock(id, design.blocks[index], locked ? choices[index] : null),
+        {id: signature, list: () => savedPresets(id, design.blocks), save: () => savePreset(id, signature)}
+      );
+    }
     return URL.createObjectURL(png);
   }
 
