@@ -30,7 +30,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   };
 
   // Registration numbers identify artwork even when a display name is edited.
-  // Each block defines a sign and its line breaks in artwork coordinates.
+  // Each block defines a caption and its line breaks in artwork coordinates.
   // Keep all captions above the sample stream's gift animation.
   // The first row fits to the left of the event calendar, even with a tall center crop.
   const designs = new Map([
@@ -87,12 +87,18 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const presetPrefix = id => `pococha-profile-copy:radio-presets:v1:${id}:`;
   const presetNameKey = (id, signature) => `pococha-profile-copy:radio-preset-names:v1:${id}:${signature}`;
   const presetBlockKeys = ['title', 'box', 'meter', 'comments'];
-  const treatments = ['sign', 'ribbon', 'speech', 'marker', 'rail', 'direct'];
+  const enclosedTreatments = ['sign', 'ribbon', 'speech', 'ticket', 'memo'];
+  const openTreatments = ['marker', 'rail', 'direct', 'finder', 'underline'];
+  const treatments = [...enclosedTreatments, ...openTreatments];
   const treatmentLabels = {
-    sign: '看板', ribbon: 'リボン', speech: '吹き出し', marker: '行ごとのマーカー',
-    rail: '傍線付き字幕', direct: '縁取り直書き'
+    sign: '看板', ribbon: 'リボン', speech: '吹き出し', ticket: '半券チケット', memo: 'テープ付きメモ',
+    marker: '行ごとのマーカー', rail: '傍線付き字幕', direct: '縁取り直書き',
+    finder: 'ファインダー字幕', underline: '手描き風の下線'
   };
-  const presetLabels = {marker: 'マーカー', rail: '傍線', direct: '直書き'};
+  const presetLabels = {
+    marker: 'マーカー', rail: '傍線', direct: '直書き',
+    ticket: '半券', memo: 'メモ', finder: 'ファインダー', underline: '下線'
+  };
 
   function restoreLocks(id, blocks) {
     return blocks.map(block => {
@@ -211,28 +217,22 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     return true;
   }
 
-  function chooseTreatments(count, previous) {
-    // There are three enclosed and three open styles, so four unique picks
-    // always include both kinds.
-    const available = [...treatments];
-    const choices = Array.from({length: count}, () => {
-      const index = Math.floor(Math.random() * available.length);
-      return available.splice(index, 1)[0];
-    });
-    if (previous && choices.every((choice, index) => choice === previous[index])) {
-      choices[count - 1] = available[0];
-    }
-    return choices;
-  }
-
-  function chooseWithReservedTreatments(reserved, previous = []) {
+  function chooseTreatments(reserved, previous = []) {
     const available = treatments.filter(choice => !reserved.includes(choice));
-    // The two spare treatments leave eligible choices even at the last slot.
+    const lastFree = reserved.lastIndexOf(null);
+    let hasEnclosed = reserved.some(choice => enclosedTreatments.includes(choice));
+    let hasOpen = reserved.some(choice => openTreatments.includes(choice));
     return reserved.map((choice, index) => {
       if (choice) return choice;
-      const eligible = available.filter(option => option !== previous[index]);
+      // The last free caption supplies either style family still missing.
+      const missing = index === lastFree
+        ? (!hasEnclosed ? enclosedTreatments : !hasOpen ? openTreatments : null)
+        : null;
+      const eligible = available.filter(option => option !== previous[index] && (!missing || missing.includes(option)));
       const selected = eligible[Math.floor(Math.random() * eligible.length)];
       available.splice(available.indexOf(selected), 1);
+      hasEnclosed ||= enclosedTreatments.includes(selected);
+      hasOpen ||= openTreatments.includes(selected);
       return selected;
     });
   }
@@ -455,6 +455,74 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.stroke();
   }
 
+  function drawTicket(ctx, w, h, palette) {
+    const top = 5;
+    const bottom = h - 5;
+    const left = 5;
+    const right = w - 5;
+    const center = h / 2;
+    const notch = 11;
+    ctx.beginPath();
+    ctx.moveTo(left, top);
+    ctx.lineTo(right, top);
+    ctx.lineTo(right, center - notch);
+    ctx.arc(right, center, notch, -Math.PI / 2, Math.PI / 2, true);
+    ctx.lineTo(right, bottom);
+    ctx.lineTo(left, bottom);
+    ctx.lineTo(left, center + notch);
+    ctx.arc(left, center, notch, Math.PI / 2, -Math.PI / 2, true);
+    ctx.closePath();
+    ctx.fillStyle = palette.middle;
+    ctx.strokeStyle = palette.edge;
+    ctx.lineWidth = 3;
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.setLineDash([4, 5]);
+    ctx.lineWidth = 2;
+    for (const x of [left + 18, right - 18]) {
+      ctx.moveTo(x, top + 6);
+      ctx.lineTo(x, bottom - 6);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawMemo(ctx, w, h, palette) {
+    const right = w - 12;
+    const bottom = h - 5;
+    const fold = 16;
+    const paper = ctx.createLinearGradient(0, 8, 0, bottom);
+    paper.addColorStop(0, palette.top);
+    paper.addColorStop(1, palette.middle);
+    ctx.fillStyle = paper;
+    ctx.beginPath();
+    ctx.moveTo(12, 8);
+    ctx.lineTo(right, 8);
+    ctx.lineTo(right, bottom - fold);
+    ctx.lineTo(right - fold, bottom);
+    ctx.lineTo(12, bottom);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = palette.edge;
+    ctx.beginPath();
+    ctx.moveTo(right - fold, bottom);
+    ctx.lineTo(right - fold, bottom - fold);
+    ctx.lineTo(right, bottom - fold);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(29, 10);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = palette.edge + 'e8';
+    ctx.fillRect(-24, -5, 48, 11);
+    ctx.fillStyle = palette.top + '66';
+    for (let x = -20; x < 23; x += 7) ctx.fillRect(x, -5, 2, 11);
+    ctx.restore();
+  }
+
   function drawWash(ctx, w, h, color) {
     ctx.save();
     ctx.translate(w / 2, h / 2);
@@ -480,6 +548,12 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       case 'speech':
         drawSpeech(ctx, w, h, palette);
         break;
+      case 'ticket':
+        drawTicket(ctx, w, h, palette);
+        break;
+      case 'memo':
+        drawMemo(ctx, w, h, palette);
+        break;
       case 'marker': {
         const stripe = size * 0.94;
         ctx.fillStyle = palette.middle;
@@ -500,6 +574,34 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         break;
       case 'direct':
         drawWash(ctx, w, h, palette.bottom);
+        break;
+      case 'finder':
+        drawWash(ctx, w, h, palette.bottom);
+        ctx.strokeStyle = palette.edge;
+        ctx.lineWidth = featured ? 5 : 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (const [x, dx] of [[10, 1], [w - 10, -1]]) {
+          for (const [y, dy] of [[9, 1], [h - 9, -1]]) {
+            ctx.moveTo(x + dx * 19, y);
+            ctx.lineTo(x, y);
+            ctx.lineTo(x, y + dy * 12);
+          }
+        }
+        ctx.stroke();
+        break;
+      case 'underline':
+        drawWash(ctx, w, h, palette.bottom);
+        ctx.strokeStyle = palette.edge;
+        ctx.lineWidth = featured ? 5 : 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (const {left, width, y} of rows) {
+          const baseline = Math.min(y + size * 0.52, h - 5);
+          ctx.moveTo(left, baseline);
+          ctx.quadraticCurveTo(left + width * 0.52, baseline + 3, left + width, baseline - 2);
+        }
+        ctx.stroke();
         break;
     }
   }
@@ -574,8 +676,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const isReroll = Boolean(!requested && fixed && previous);
     const reserved = isReroll ? previous.map((choice, index) => fixed[index] ? choice : null)
       : restoreLocks(id, design.blocks);
-    const choices = requested ?? (isReroll || reserved.some(Boolean) ? chooseWithReservedTreatments(reserved, previous)
-      : chooseTreatments(design.blocks.length, previous));
+    const choices = requested ?? chooseTreatments(reserved, previous);
     for (const [index, block] of design.blocks.entries()) drawBlock(ctx, design, block, choices[index]);
 
     const png = await new Promise((resolve, reject) => {
