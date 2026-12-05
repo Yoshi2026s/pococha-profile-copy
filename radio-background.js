@@ -1,46 +1,39 @@
 'use strict';
 
-const createRadioBackground = (() => {
+const {hasRadioBackground, createRadioBackground} = (() => {
   const width = 1080;
   const height = 1920;
   const messages = [
-    [
-      '音量はお好みで', '音量自由', '聴きやすい音量でどうぞ', '音量は楽なところで',
-      'ボリューム調整はご自由に', 'ミュートでもどうぞ', '音は好きな大きさで', '聞こえ方に合わせて音量調整OK',
-      '音量の設定はお任せ', '小さめの音でもどうぞ', '音量は各自でどうぞ', '音は無理なく、お好みで'
-    ],
-    [
-      'ボックスはご自由にどうぞ', 'BOXどうぞ', 'ボックス、ご自由に！', 'ボックスだけでも歓迎',
-      'BOXはお好きなタイミングで', 'ボックスは遠慮なく', 'ボックスだけでもお気軽に', 'BOXの受け取りはご自由に',
-      'ボックス利用OK', 'ボックス、どうぞお持ち帰りください', 'BOXは気兼ねなくどうぞ', 'ボックスはお好みでどうぞ'
-    ],
-    [
-      ['ただいま作業中', 'コメントにお返事できません。すみません。'],
-      ['作業しながら配信中', 'コメ返しはお休みです。ごめんね。'],
-      ['作業中につき', 'コメントには対応できません。すみません。'],
-      ['手が離せない作業中です', 'コメントに反応できず、ごめんなさい。'],
-      ['作業に集中しています', 'コメントのお返事はできません。ごめんなさい。'],
-      ['作業中のラジオです', 'コメントにお返しできず、すみません。'],
-      ['ただいま手元作業中', 'コメ読みとお返事はお休みです。ごめんね。'],
-      ['只今、作業の時間です', 'コメント対応はお休みします。すみません。'],
-      ['作業中のため', 'コメントは読めません。ごめんなさい。'],
-      ['作業しながら開いてます', 'コメントへの反応はできません。ごめん！'],
-      ['いまは作業中です', 'コメントにお答えできず、申し訳ありません。'],
-      ['作業中で手が離せません', 'コメント返せないです。すいません。']
-    ]
+    ['音量自由'],
+    ['ボックスご自由にどうぞ'],
+    ['作業中でコメント対応不可に', 'なります。すいません'],
+    ['E帯の時だけプラス狙いで', 'メーターやってますｗ'],
+    ['E帯の時だけ、コメ上げ・', 'イイネ・1コイン大募集ですｗ']
   ];
 
-  const themes = [
-    {base:'#102341', ink:'#f3f8ff', accent:'#9be9ff', font:'sans-serif', effect:'waves', emoji:['🌙','🌊','🎧','✦']},
-    {base:'#e1efe6', ink:'#163b31', accent:'#23725c', font:'serif', effect:'folds', emoji:['🍃','🫧','🌱','✧']},
-    {base:'#37231e', ink:'#fff3de', accent:'#ffce91', font:'serif', effect:'halo', emoji:['☕','🌧️','🕯️','✨']},
-    {base:'#281044', ink:'#fff3fd', accent:'#ffa8e9', font:'monospace', effect:'pixels', emoji:['🎮','⚡','💜','✦']},
-    {base:'#f5e8d2', ink:'#33231c', accent:'#9b4928', font:'serif', effect:'rules', emoji:['📻','☕','📝','✧']},
-    {base:'#e0f3ff', ink:'#13324b', accent:'#146793', font:'sans-serif', effect:'shards', emoji:['❄️','💎','🫧','✦']},
-    {base:'#244236', ink:'#f5ffec', accent:'#caef9b', font:'serif', effect:'rings', emoji:['🍵','🌿','🍀','✨']},
-    {base:'#221439', ink:'#f8eeff', accent:'#e3c0ff', font:'sans-serif', effect:'stars', emoji:['🌌','⭐','🪐','✨']},
-    {base:'#f8d8b7', ink:'#452113', accent:'#9c341e', font:'monospace', effect:'bars', emoji:['📻','🎵','🍊','✦']}
-  ];
+  // Registration numbers also identify artwork when a display name is edited.
+  const designs = new Map([
+    [161, {
+      tile: 0, base: '#102341', ink: '#f3f8ff', accent: '#9be9ff', font: 'sans-serif', effect: 'waves',
+      order: [3, 4, 2, 0, 1], align: 'center', top: 332, gap: 18, shape: 'round',
+      headline: 60, short: 53, long: 48, emoji: '🌙', emojiPosition: 'header'
+    }],
+    [162, {
+      tile: 1, base: '#e1efe6', ink: '#163b31', accent: '#23725c', font: 'serif', effect: 'folds',
+      order: [1, 0, 2, 3, 4], align: 'center', top: 308, gap: 18, shape: 'pills',
+      headline: 67, short: 54, long: 51, emoji: '🍡  🍵  🌸', emojiPosition: 'footer'
+    }],
+    [163, {
+      tile: 8, base: '#f8d8b7', ink: '#452113', accent: '#9c341e', font: 'sans-serif', effect: 'bars',
+      order: [4, 3, 1, 0, 2], align: 'left', top: 379, gap: 14, shape: 'border',
+      headline: 55, short: 58, long: 47, emoji: '', emojiPosition: 'header'
+    }],
+    [164, {
+      tile: 3, base: '#281044', ink: '#fff3fd', accent: '#ffa8e9', font: 'monospace', effect: 'pixels',
+      order: [0, 1, 3, 4, 2], align: 'right', top: 345, gap: 18, shape: 'cards',
+      headline: 77, short: 49, long: 46, emoji: '🎧  ⚡', emojiPosition: 'header'
+    }]
+  ]);
 
   // Keep the same artwork for a registration number even when the list is sorted or edited.
   const randomFor = number => {
@@ -65,13 +58,13 @@ const createRadioBackground = (() => {
     return textures;
   }
 
-  function drawBackdrop(ctx, theme, image, themeIndex, random) {
+  function drawBackdrop(ctx, theme, image, random) {
     ctx.fillStyle = theme.base;
     ctx.fillRect(0, 0, width, height);
     if (image) {
       const tile = image.naturalWidth / 3;
       ctx.globalAlpha = 0.72;
-      ctx.drawImage(image, (themeIndex % 3) * tile + 4, Math.floor(themeIndex / 3) * tile + 4,
+      ctx.drawImage(image, (theme.tile % 3) * tile + 4, Math.floor(theme.tile / 3) * tile + 4,
         tile - 8, tile - 8, 0, 0, width, height);
       ctx.globalAlpha = 1;
     }
@@ -105,51 +98,12 @@ const createRadioBackground = (() => {
           ctx.fill();
         }
         break;
-      case 'halo': {
-        const halo = ctx.createRadialGradient(760, 1420, 40, 760, 1420, 500);
-        halo.addColorStop(0, theme.accent + 'aa');
-        halo.addColorStop(1, theme.accent + '00');
-        ctx.fillStyle = halo;
-        ctx.fillRect(0, 950, width, 970);
-        break;
-      }
       case 'pixels':
-      case 'stars':
         for (let dot = 0; dot < 48; dot++) {
           const size = 3 + random() * 15;
           const y = 1320 + random() * 560;
           const x = random() * width;
-          if (theme.effect === 'pixels') {
-            ctx.fillRect(Math.round(x / 24) * 24, Math.round(y / 24) * 24, size, size);
-          } else {
-            ctx.beginPath();
-            ctx.arc(x, y, size / 3, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-        break;
-      case 'rules':
-        ctx.strokeRect(44, 84, width - 88, height - 168);
-        ctx.strokeRect(63, 103, width - 126, height - 206);
-        break;
-      case 'shards':
-        for (let shard = 0; shard < 11; shard++) {
-          const x = random() * width;
-          const y = 1350 + random() * 490;
-          ctx.beginPath();
-          ctx.moveTo(x, y - 55);
-          ctx.lineTo(x + 22, y);
-          ctx.lineTo(x, y + 55);
-          ctx.lineTo(x - 22, y);
-          ctx.closePath();
-          ctx.stroke();
-        }
-        break;
-      case 'rings':
-        for (let ring = 0; ring < 8; ring++) {
-          ctx.beginPath();
-          ctx.ellipse(690, 1560, 70 + ring * 63, 38 + ring * 41, -0.25, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.fillRect(Math.round(x / 24) * 24, Math.round(y / 24) * 24, size, size);
         }
         break;
       case 'bars':
@@ -174,45 +128,19 @@ const createRadioBackground = (() => {
     ctx.fillText(text, x, y);
   }
 
-  const layouts = [
-    {order:[2, 0, 1], align:'center', top:330, shape:'round', gap:27, emoji:'header'},
-    {order:[0, 1, 2], align:'left', top:410, shape:'cards', gap:15, emoji:'footer'},
-    {order:[1, 2, 0], align:'right', top:370, shape:'square', gap:19, emoji:'header'},
-    {order:[2, 1, 0], align:'left', top:335, shape:'cards', gap:23, emoji:'footer'},
-    {order:[0, 2, 1], align:'center', top:400, shape:'border', gap:26, emoji:'header'},
-    {order:[1, 0, 2], align:'center', top:340, shape:'pills', gap:24, emoji:'footer'}
-  ];
+  const hasRadioBackground = number => designs.has(Number(number));
 
-  return async number => {
+  async function createRadioBackground(number) {
     const id = Number(number);
-    const random = randomFor(id);
-    const [volumeOptions, boxOptions, workOptions] = messages;
-    const slot = id - 1;
-    const boxIndex = Math.floor(slot / volumeOptions.length) % boxOptions.length;
-    const group = Math.floor(slot / (volumeOptions.length * boxOptions.length));
-    const lines = [
-      [volumeOptions[slot % volumeOptions.length]],
-      [boxOptions[(boxIndex * 5 + slot) % boxOptions.length]],
-      workOptions[(slot * 5 + boxIndex + group) % workOptions.length]
-    ];
-    const themeIndex = Math.floor(random() * themes.length);
-    const theme = themes[themeIndex];
-    const layout = layouts[Math.floor(random() * layouts.length)];
-    const main = 70 + Math.floor(random() * 26);
-    const secondary = 60 + Math.floor(random() * 12);
-    const small = 43 + Math.floor(random() * 5);
-    const emojiCount = Math.floor(random() * (theme.emoji.length + 1));
-    const emojiOffset = Math.floor(random() * theme.emoji.length);
-    const emoji = Array.from({length: emojiCount}, (_, index) =>
-      theme.emoji[(emojiOffset + index) % theme.emoji.length]).join('  ');
-    const order = layout.order;
+    const design = designs.get(id);
+    if (!design) throw new Error('Radio background unavailable');
+
+    const {order, align, top, gap, shape, emoji} = design;
     const left = 118;
     const panelWidth = width - left * 2;
-    const align = layout.align;
-    const x = align === 'center' ? width / 2 : align === 'right' ? width - left - 39 : left + 39;
-    const blockHeights = order.map(key => key === 2 ? 220 : 148);
-    const top = layout.top + Math.floor(random() * 60);
-    const bottom = top + blockHeights.reduce((sum, size) => sum + size, 0) + layout.gap * (order.length - 1);
+    const x = align === 'center' ? width / 2 : align === 'right' ? width - left - 42 : left + 42;
+    const blockHeights = order.map(key => messages[key].length === 1 ? 102 : 158);
+    const bottom = top + blockHeights.reduce((sum, size) => sum + size, 0) + gap * (order.length - 1);
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -220,51 +148,56 @@ const createRadioBackground = (() => {
     const ctx = canvas.getContext('2d', {alpha:false});
     if (!ctx) throw new Error('Canvas unavailable');
     const image = await loadTextures();
-    drawBackdrop(ctx, theme, image, themeIndex, random);
+    drawBackdrop(ctx, design, image, randomFor(id));
 
-    ctx.fillStyle = theme.base + 'f7';
-    ctx.strokeStyle = theme.accent;
+    const separateCards = shape === 'cards' || shape === 'pills';
+    ctx.fillStyle = design.base + 'f7';
+    ctx.strokeStyle = design.accent;
     ctx.lineWidth = 4;
-    if (layout.shape !== 'cards' && layout.shape !== 'pills') {
+    if (!separateCards) {
       ctx.beginPath();
-      ctx.roundRect(left, top, panelWidth, bottom - top, layout.shape === 'round' ? 48 : 10);
+      ctx.roundRect(left, top, panelWidth, bottom - top, shape === 'round' ? 48 : 10);
       ctx.fill();
-      if (layout.shape === 'border') ctx.stroke();
+      if (shape === 'border') ctx.stroke();
     }
     if (emoji) {
-      const y = layout.emoji === 'header' ? top - 53 : bottom + 57;
+      const y = design.emojiPosition === 'header' ? top - 52 : bottom + 52;
       ctx.beginPath();
       ctx.roundRect(width / 2 - 150, y - 35, 300, 70, 35);
       ctx.fill();
-      drawText(ctx, emoji, width / 2, y, {size:45, font:'system-ui', align:'center', fill:theme.accent});
+      drawText(ctx, emoji, width / 2, y, {size:45, font:'system-ui', align:'center', fill:design.accent});
     }
 
     let y = top;
     for (const [index, key] of order.entries()) {
       const blockHeight = blockHeights[index];
-      if (layout.shape === 'cards' || layout.shape === 'pills') {
-        const radius = layout.shape === 'pills' ? 64 : 16;
+      if (separateCards) {
         ctx.beginPath();
-        ctx.roundRect(left, y, panelWidth, blockHeight, radius);
-        ctx.fillStyle = theme.base + 'f7';
+        ctx.roundRect(left, y, panelWidth, blockHeight, shape === 'pills' ? 50 : 16);
+        ctx.fillStyle = design.base + 'f7';
         ctx.fill();
       } else if (index) {
-        ctx.fillStyle = theme.accent;
-        ctx.fillRect(left + 45, y - Math.floor(layout.gap / 2), panelWidth - 90, 2);
+        ctx.fillStyle = design.accent;
+        ctx.fillRect(left + 45, y - Math.floor(gap / 2), panelWidth - 90, 2);
       }
-      const [label, note] = lines[key];
+
+      const lines = messages[key];
       const featured = index === 0;
-      drawText(ctx, label, x, y + (note ? 76 : blockHeight / 2), {
-        size:featured ? main : secondary, font:theme.font, align, fill:featured ? theme.accent : theme.ink, boost:featured
-      });
-      if (note) {
-        drawText(ctx, note, x, y + 156, {size:small, font:'sans-serif', align, fill:theme.ink});
+      const size = featured ? design.headline : lines.length === 1 ? design.short : design.long;
+      const lineGap = size + 9;
+      for (const [lineIndex, line] of lines.entries()) {
+        const baseline = y + blockHeight / 2 + (lineIndex - (lines.length - 1) / 2) * lineGap;
+        drawText(ctx, line, x, baseline, {
+          size, font: design.font, align, fill: featured ? design.accent : design.ink, boost: featured
+        });
       }
-      y += blockHeight + layout.gap;
+      y += blockHeight + gap;
     }
 
     return new Promise((resolve, reject) => {
       canvas.toBlob(blob => blob ? resolve(URL.createObjectURL(blob)) : reject(new Error('PNG unavailable')), 'image/png');
     });
-  };
+  }
+
+  return {hasRadioBackground, createRadioBackground};
 })();
