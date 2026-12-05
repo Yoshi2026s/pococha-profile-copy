@@ -31,18 +31,18 @@ const {hasRadioBackground, createRadioBackground} = (() => {
 
   // Registration numbers identify artwork even when a display name is edited.
   // Each block defines a sign and its line breaks in artwork coordinates.
-  // Leave space for the stream header, right-side events and box, and comments below.
-  // Keep signs inset for tall screens that crop the background at the sides.
+  // Keep all captions above the sample stream's gift animation.
+  // The first row fits to the left of the event calendar, even with a tall center crop.
   const designs = new Map([
     [161, {
       font: mincho, frame: 'brass', align: 'left',
       palette: {top: '#3b2a1b', middle: '#29231b', bottom: '#161916', edge: '#d3a56b', ink: '#f8e5be', shade: '#220c07aa'},
       title: {top: '#69502c', middle: '#36271c', bottom: '#171612', edge: '#e9b76b', ink: '#f8db95', shade: '#2f160cc7'},
       blocks: [
-        {key: 'title', title: true, x: 130, y: 337, w: 602, h: 134, size: 87, icon: '🎙️'},
-        {key: 'box', lines: ['ボックス開封はご自由に'], x: 142, y: 489, w: 555, h: 92, size: 47, icon: '🎁'},
-        {key: 'meter', lines: ['E帯にいる間だけ', 'メーターをやっています'], x: 142, y: 605, w: 548, h: 122, size: 51, icon: '📻'},
-        {key: 'comments', lines: ['作業中のためコメントに', '対応できません'], x: 142, y: 751, w: 532, h: 125, size: 48, icon: '☕'}
+        {key: 'title', title: true, x: 142, y: 244, w: 501, h: 84, size: 70, icon: '🎙️'},
+        {key: 'box', lines: ['ボックス開封はご自由に'], x: 162, y: 337, w: 552, h: 62, size: 47, icon: '🎁'},
+        {key: 'meter', lines: ['E帯にいる間だけ', 'メーターをやっています'], x: 142, y: 408, w: 572, h: 92, size: 49, icon: '📻'},
+        {key: 'comments', lines: ['作業中のためコメントに', '対応できません'], x: 148, y: 510, w: 592, h: 92, size: 48, icon: '☕'}
       ]
     }],
     [162, {
@@ -50,10 +50,10 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#fffaff', middle: '#fce8f4', bottom: '#f1d0ec', edge: '#dc98c8', ink: '#62244f', shade: '#91558394'},
       title: {top: '#fffafc', middle: '#ffd9ed', bottom: '#f8abdb', edge: '#eb92c0', ink: '#791850', shade: '#a0467ea1'},
       blocks: [
-        {key: 'title', title: true, x: 142, y: 340, w: 654, h: 120, size: 88, icon: '💖', endIcon: '🌸', tilt: -2},
-        {key: 'box', lines: ['ボックス、開けていいよ！'], x: 161, y: 489, w: 629, h: 105, size: 52, icon: '🍓', tilt: 2},
-        {key: 'comments', lines: ['いま作業中だから', 'コメントには返せないよ'], x: 137, y: 635, w: 676, h: 124, size: 54, icon: '🐰', tilt: -3},
-        {key: 'meter', lines: ['メーターをやるのは', 'E帯のときだけだよ'], x: 193, y: 808, w: 622, h: 125, size: 56, icon: '✨', tilt: 2}
+        {key: 'title', title: true, x: 148, y: 240, w: 493, h: 82, size: 71, icon: '💖', endIcon: '🌸', tilt: -0.6},
+        {key: 'box', lines: ['ボックス、開けていいよ！'], x: 170, y: 338, w: 622, h: 60, size: 52, icon: '🍓', tilt: 0.5},
+        {key: 'comments', lines: ['いま作業中だから', 'コメントには返せないよ'], x: 146, y: 413, w: 662, h: 85, size: 54, icon: '🐰', tilt: -0.4},
+        {key: 'meter', lines: ['メーターをやるのは', 'E帯のときだけだよ'], x: 192, y: 514, w: 621, h: 84, size: 56, icon: '✨', tilt: 0.5}
       ]
     }],
     [163, {
@@ -61,10 +61,10 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#183e49', middle: '#15303d', bottom: '#0c202c', edge: '#e19765', ink: '#fff1d6', shade: '#061521d9'},
       title: {top: '#664038', middle: '#462a32', bottom: '#251f2f', edge: '#ffbf89', ink: '#ffe0b9', shade: '#35172db8'},
       blocks: [
-        {key: 'title', title: true, x: 153, y: 337, w: 648, h: 126, size: 87, icon: '🍁', endIcon: '🍁'},
-        {key: 'box', lines: ['どなたでもボックス開封歓迎！'], x: 155, y: 486, w: 643, h: 100, size: 48, icon: '🎐'},
-        {key: 'meter', lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 194, y: 616, w: 596, h: 114, size: 51, icon: '🌄'},
-        {key: 'comments', lines: ['コメントへの返信は', '作業中のためできません'], x: 162, y: 795, w: 654, h: 122, size: 50, icon: '🍂'}
+        {key: 'title', title: true, x: 152, y: 242, w: 488, h: 86, size: 76, icon: '🍁', endIcon: '🍁'},
+        {key: 'meter', lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 185, y: 339, w: 608, h: 91, size: 51, icon: '🌄'},
+        {key: 'box', lines: ['どなたでもボックス開封歓迎！'], x: 158, y: 439, w: 642, h: 62, size: 48, icon: '🎐'},
+        {key: 'comments', lines: ['コメントへの返信は', '作業中のためできません'], x: 172, y: 510, w: 634, h: 93, size: 50, icon: '🍂'}
       ]
     }],
     [164, {
@@ -72,10 +72,10 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       palette: {top: '#273b68', middle: '#151834', bottom: '#090824', edge: '#5aefff', ink: '#deebff', shade: '#45a0ff88'},
       title: {top: '#373d63', middle: '#202442', bottom: '#090c2b', edge: '#d9ff4d', ink: '#e7ff89', shade: '#a5eb4ca0'},
       blocks: [
-        {key: 'title', title: true, x: 155, y: 416, w: 637, h: 139, size: 95, icon: '🎧', tilt: -4},
-        {key: 'box', lines: ['ボックス開封OK！'], x: 168, y: 274, w: 478, h: 104, size: 46, icon: '💎'},
-        {key: 'meter', lines: ['E帯限定で', 'メーターやります'], x: 133, y: 578, w: 662, h: 121, size: 61, icon: '⚡', edge: '#d9ff4d'},
-        {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 199, y: 720, w: 621, h: 116, size: 57, icon: '🔇', edge: '#dba0ff'}
+        {key: 'box', lines: ['ボックス開封OK！'], x: 170, y: 240, w: 475, h: 72, size: 46, icon: '💎'},
+        {key: 'title', title: true, x: 150, y: 331, w: 639, h: 82, size: 80, icon: '🎧', tilt: -1},
+        {key: 'meter', lines: ['E帯限定で', 'メーターやります'], x: 139, y: 428, w: 658, h: 80, size: 61, icon: '⚡', edge: '#d9ff4d'},
+        {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 192, y: 517, w: 628, h: 84, size: 57, icon: '🔇', edge: '#dba0ff'}
       ]
     }]
   ]);
@@ -529,7 +529,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const weight = featured ? 900 : 700;
     ctx.font = `${weight} ${block.size}px ${design.font}`;
     const maxWidth = Math.max(...lines.map(line => ctx.measureText(line).width));
-    const size = Math.floor(Math.min(block.size, block.size * (right - left - 5) / maxWidth, (h - 27) / (lines.length * 1.08)));
+    const verticalPadding = Math.min(27, h * 0.15);
+    const size = Math.floor(Math.min(block.size, block.size * (right - left - 5) / maxWidth, (h - verticalPadding) / (lines.length * 1.08)));
     const font = `${weight} ${size}px ${design.font}`;
     ctx.font = font;
     const rows = lines.map((line, index) => {
