@@ -69,6 +69,9 @@ dialog img {display:block;width:100%;max-height:56vh;object-fit:contain}
 #icon-message:empty {display:none}
 .dialog-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .dialog-actions a {display:grid;place-items:center;min-height:48px;border-radius:9px;background:#e2daff;color:#241439;font-weight:bold}
+#icon-dialog .dialog-actions {grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+#icon-reroll {background:#373c53;color:#fff}
+#icon-reroll[aria-disabled="true"] {opacity:.65;cursor:wait}
 dialog [hidden] {display:none}
 .dialog-actions > :only-child,#icon-download[hidden] + button {grid-column:1/-1}
 </style>
@@ -99,6 +102,7 @@ dialog [hidden] {display:none}
   <img id="icon-preview" alt="" hidden>
   <p id="icon-help" class="note" hidden>iPhoneでは、画像を長押しすると写真に保存できる場合があります。</p>
   <div class="dialog-actions">
+    <button id="icon-reroll" type="button" hidden>別の演出</button>
     <a id="icon-download" hidden>PNGを保存</a>
     <button id="icon-close" type="button">閉じる</button>
   </div>
@@ -434,8 +438,9 @@ function profileFingerprint(value) {
 
 const iconDialog = document.getElementById('icon-dialog');
 const iconTitle = document.getElementById('icon-title');
-const iconPreview = document.getElementById('icon-preview');
+let iconPreview = document.getElementById('icon-preview');
 const iconDownload = document.getElementById('icon-download');
+const iconReroll = document.getElementById('icon-reroll');
 const iconMessage = document.getElementById('icon-message');
 const iconHelp = document.getElementById('icon-help');
 const failedImages = new Set();
@@ -445,55 +450,85 @@ let previewObjectUrl;
 document.getElementById('icon-close').addEventListener('click', () => iconDialog.close());
 iconDialog.addEventListener('close', () => {
   if (iconDialog.open) return;
-  if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-  previewObjectUrl = undefined;
-  iconPreview.removeAttribute('src');
-  iconDownload.removeAttribute('href');
+  imageRequest++;
+  iconReroll.onclick = null;
+  clearImagePreview();
 });
 
-async function openImage(title, url, filename) {
-  const request = ++imageRequest;
-  const createSource = typeof url === 'function';
+function clearImagePreview() {
+  iconPreview.removeAttribute('src');
+  iconDownload.removeAttribute('href');
   if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
   previewObjectUrl = undefined;
+}
+
+function openImage(title, url, filename) {
+  const createSource = typeof url === 'function';
+  clearImagePreview();
   iconTitle.textContent = title;
   iconPreview.alt = title;
-  iconPreview.hidden = iconDownload.hidden = iconHelp.hidden = true;
-  iconMessage.textContent = createSource ? 'ラジオ背景を作成しています…' : '画像を読み込んでいます…';
+  iconPreview.hidden = iconDownload.hidden = iconHelp.hidden = iconReroll.hidden = true;
+  iconReroll.onclick = createSource ? () => {
+    if (iconDialog.open && !iconReroll.hidden && iconReroll.getAttribute('aria-disabled') !== 'true') {
+      loadDialogImage(url, filename, true);
+    }
+  } : null;
   iconDialog.showModal();
-  let source;
+  return loadDialogImage(url, filename);
+}
+
+async function loadDialogImage(url, filename, refresh = false) {
+  const request = ++imageRequest;
+  const isCurrent = () => request === imageRequest && iconDialog.open;
+  const createSource = typeof url === 'function';
+  iconReroll.setAttribute('aria-disabled', 'true');
+  iconMessage.textContent = refresh ? '別の演出を作成しています…'
+    : createSource ? 'ラジオ背景を作成しています…' : '画像を読み込んでいます…';
+  let pendingObjectUrl;
   let onShown;
   try {
+    let source;
     if (createSource) {
-      source = await url(markShown => { onShown = markShown; });
-      if (request !== imageRequest || !iconDialog.open) {
-        URL.revokeObjectURL(source);
-        return;
-      }
-      previewObjectUrl = source;
+      pendingObjectUrl = await url(markShown => { onShown = markShown; });
+      if (!isCurrent()) return;
+      source = pendingObjectUrl;
     } else {
       const separator = url.includes('?') ? '&' : '?';
       source = failedImages.has(url) ? url + separator + 'retry=' + request : url;
     }
-    iconPreview.src = source;
-    await iconPreview.decode();
+    const nextPreview = new Image();
+    nextPreview.src = source;
+    await nextPreview.decode();
+    if (!isCurrent()) return;
+
+    nextPreview.id = iconPreview.id;
+    nextPreview.alt = iconPreview.alt;
+    iconPreview.replaceWith(nextPreview);
+    iconPreview = nextPreview;
+    iconDownload.href = source;
+    iconDownload.download = filename;
+    iconDownload.hidden = iconHelp.hidden = false;
+    iconReroll.hidden = !createSource;
+    iconMessage.textContent = '';
+    if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = pendingObjectUrl;
+    pendingObjectUrl = undefined;
+    if (!createSource) failedImages.delete(url);
+    onShown?.();
   } catch {
-    if (request !== imageRequest || !iconDialog.open) return;
-    if (createSource) {
+    if (!isCurrent()) return;
+    if (refresh) {
+      iconMessage.textContent = '別の演出を作成できませんでした。もう一度お試しください。';
+    } else if (createSource) {
       iconMessage.textContent = 'ラジオ背景を作成できませんでした。閉じてから、もう一度お試しください。';
     } else {
       failedImages.add(url);
       iconMessage.textContent = '画像を読み込めませんでした。閉じてから、もう一度お試しください。';
     }
-    return;
+  } finally {
+    if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
+    if (isCurrent()) iconReroll.removeAttribute('aria-disabled');
   }
-  if (request !== imageRequest || !iconDialog.open) return;
-  if (!createSource) failedImages.delete(url);
-  iconDownload.href = source;
-  iconDownload.download = filename;
-  iconMessage.textContent = '';
-  iconPreview.hidden = iconDownload.hidden = iconHelp.hidden = false;
-  onShown?.();
 }
 
 function entryImage(directory, number, extension) {
