@@ -656,7 +656,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
 
   const hasRadioBackground = number => designs.has(Number(number));
 
-  async function createRadioBackground(number, receiveOnShown, fixed, preset) {
+  async function createRadioBackground(number, receiveOnShown, fixed, preset, captionIndex) {
     const id = Number(number);
     const design = designs.get(id);
     if (!design) throw new Error('Radio background unavailable');
@@ -674,8 +674,11 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.drawImage(image, 0, 0, width, height);
     const previous = shownTreatments.get(id);
     const isReroll = Boolean(!requested && fixed && previous);
-    const reserved = isReroll ? previous.map((choice, index) => fixed[index] ? choice : null)
+    const locked = isReroll ? previous.map((choice, index) => fixed[index] ? choice : null)
       : restoreLocks(id, design.blocks);
+    const reserved = isReroll && captionIndex !== undefined
+      ? previous.map((choice, index) => index === captionIndex ? locked[index] : choice)
+      : locked;
     const choices = requested ?? chooseTreatments(reserved, previous);
     for (const [index, block] of design.blocks.entries()) drawBlock(ctx, design, block, choices[index]);
 
@@ -689,7 +692,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         design.blocks.map((block, index) => ({
           text: block.title ? titleText : block.lines.join(''),
           treatment: treatmentLabels[choices[index]],
-          fixed: reserved[index] === choices[index]
+          fixed: locked[index] === choices[index]
         })),
         (index, locked) => saveLock(id, design.blocks[index], locked ? choices[index] : null),
         {
