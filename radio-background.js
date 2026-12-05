@@ -62,8 +62,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       title: {top: '#664038', middle: '#462a32', bottom: '#251f2f', edge: '#ffbf89', ink: '#ffe0b9', shade: '#35172db8'},
       blocks: [
         {key: 'title', title: true, x: 153, y: 337, w: 648, h: 126, size: 87, icon: '🍁', endIcon: '🍁'},
-        {key: 'meter', lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 194, y: 482, w: 596, h: 114, size: 51, icon: '🌄'},
-        {key: 'box', lines: ['どなたでもボックス開封歓迎！'], x: 155, y: 616, w: 643, h: 90, size: 48, icon: '🎐'},
+        {key: 'box', lines: ['どなたでもボックス開封歓迎！'], x: 155, y: 486, w: 643, h: 100, size: 48, icon: '🎐'},
+        {key: 'meter', lines: ['E帯のときに限り', 'メーターに取り組みます'], x: 194, y: 616, w: 596, h: 114, size: 51, icon: '🌄'},
         {key: 'comments', lines: ['コメントへの返信は', '作業中のためできません'], x: 162, y: 795, w: 654, h: 122, size: 50, icon: '🍂'}
       ]
     }],
@@ -73,9 +73,9 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       title: {top: '#373d63', middle: '#202442', bottom: '#090c2b', edge: '#d9ff4d', ink: '#e7ff89', shade: '#a5eb4ca0'},
       blocks: [
         {key: 'title', title: true, x: 155, y: 416, w: 637, h: 139, size: 95, icon: '🎧', tilt: -4},
+        {key: 'box', lines: ['ボックス開封OK！'], x: 168, y: 274, w: 478, h: 104, size: 46, icon: '💎'},
         {key: 'meter', lines: ['E帯限定で', 'メーターやります'], x: 133, y: 578, w: 662, h: 121, size: 61, icon: '⚡', edge: '#d9ff4d'},
-        {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 199, y: 720, w: 621, h: 116, size: 57, icon: '🔇', edge: '#dba0ff'},
-        {key: 'box', lines: ['ボックス開封OK！'], x: 153, y: 857, w: 668, h: 98, size: 60, icon: '💎'}
+        {key: 'comments', lines: ['コメント対応不可', 'ただいま作業中'], x: 199, y: 720, w: 621, h: 116, size: 57, icon: '🔇', edge: '#dba0ff'}
       ]
     }]
   ]);
