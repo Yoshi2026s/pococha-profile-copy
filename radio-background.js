@@ -16,19 +16,19 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const finishes = {
     brass: {
       rim: '#fff0bc', rimShade: '#8b5124', reflection: '#ffd69132', grain: '#ffe5b412',
-      textLight: '#fffef1', outline: '#1b120a', iconBase: '#302214', blur: 9
+      textLight: '#fffef1', textShade: '#ebb66d', outline: '#1b120a', iconBase: '#302214', blur: 9
     },
     sticker: {
       rim: '#ffffff', rimShade: '#eba9d7', reflection: '#ffffffc4',
-      textLight: '#a52b73', outline: '#fffcff', iconBase: '#ffe1f4', blur: 8
+      textLight: '#b52c79', textShade: '#4f163e', outline: '#fffcff', iconBase: '#ffe1f4', blur: 8
     },
     banner: {
       rim: '#ffd8a7', rimShade: '#9c492e', reflection: '#ffcd9f24', grain: '#ffeece0b',
-      textLight: '#fffaf0', outline: '#16232f', iconBase: '#14252e', blur: 7
+      textLight: '#fffaf0', textShade: '#eead79', outline: '#16232f', iconBase: '#14252e', blur: 7
     },
     neon: {
       rim: '#eeffff', rimShade: '#344473', reflection: '#a4d7ff47', grain: '#cce4ff0d',
-      textLight: '#fbffff', outline: '#03091e', iconBase: '#090d2a', blur: 14
+      textLight: '#fbffff', textShade: '#b6cbff', outline: '#03091e', iconBase: '#090d2a', blur: 14
     }
   };
 
@@ -105,6 +105,18 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   const presetLabels = {
     marker: 'マーカー', rail: '傍線', direct: '直書き',
     ticket: '半券', memo: 'メモ', finder: 'ファインダー', underline: '下線'
+  };
+  const treatmentAccents = {
+    sign: {rays: 3, stars: 3, dots: 0},
+    ribbon: {rays: 5, stars: 1, dots: 0},
+    speech: {rays: 5, stars: 2, dots: 4},
+    ticket: {rays: 0, stars: 3, dots: 4},
+    memo: {rays: 2, stars: 1, dots: 6},
+    marker: {rays: 3, stars: 1, dots: 6},
+    rail: {rays: 5, stars: 1, dots: 0},
+    direct: {rays: 4, stars: 3, dots: 3},
+    finder: {rays: 4, stars: 1, dots: 5},
+    underline: {rays: 2, stars: 3, dots: 2}
   };
 
   function restoreLocks(id, blocks) {
@@ -295,13 +307,18 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.closePath();
   }
 
-  function drawFrame(ctx, frame, {w, h}, palette, featured) {
-    const finish = finishes[frame];
+  function panelPaint(ctx, h, palette) {
     const paint = ctx.createLinearGradient(0, 0, 0, h);
     paint.addColorStop(0, palette.top);
     paint.addColorStop(0.47, palette.middle);
-    paint.addColorStop(1, palette.bottom);
-    ctx.fillStyle = paint;
+    paint.addColorStop(0.5, palette.bottom);
+    paint.addColorStop(1, palette.middle);
+    return paint;
+  }
+
+  function drawFrame(ctx, frame, {w, h}, palette, featured) {
+    const finish = finishes[frame];
+    ctx.fillStyle = panelPaint(ctx, h, palette);
     ctx.shadowColor = palette.shade;
     ctx.shadowBlur = finish.blur;
     ctx.shadowOffsetY = frame === 'neon' ? 0 : 4;
@@ -314,7 +331,12 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.clip();
     const reflection = ctx.createLinearGradient(w * 0.15, 0, w * 0.58, h * 0.75);
     reflection.addColorStop(0, finish.reflection);
-    reflection.addColorStop(0.68, '#ffffff00');
+    reflection.addColorStop(0.28, '#ffffff00');
+    reflection.addColorStop(0.33, finish.reflection);
+    reflection.addColorStop(0.39, '#ffffff00');
+    reflection.addColorStop(0.61, '#ffffff00');
+    reflection.addColorStop(0.67, finish.reflection);
+    reflection.addColorStop(0.8, '#ffffff00');
     ctx.fillStyle = reflection;
     ctx.fillRect(0, 0, w, h);
     if (finish.grain) {
@@ -356,13 +378,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     } else if (frame === 'sticker') {
       ctx.fillStyle = highlight;
       for (const [x, y] of [[h / 4, h * 0.29], [w - h / 4, h * 0.7]]) {
-        ctx.beginPath();
-        ctx.moveTo(x, y - 7);
-        ctx.quadraticCurveTo(x + 1, y - 1, x + 7, y);
-        ctx.quadraticCurveTo(x + 1, y + 1, x, y + 7);
-        ctx.quadraticCurveTo(x - 1, y + 1, x - 7, y);
-        ctx.quadraticCurveTo(x - 1, y - 1, x, y - 7);
-        ctx.fill();
+        drawTwinkle(ctx, x, y, 7);
       }
     } else if (frame === 'banner') {
       for (const x of [24, w - 24]) {
@@ -379,6 +395,71 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         ctx.fillRect(53 + n * 13, 12, 9, 3);
         ctx.fillRect(w - 62 - n * 13, h - 15, 9, 3);
       }
+    }
+  }
+
+  function drawTwinkle(ctx, x, y, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - radius);
+    ctx.quadraticCurveTo(x + 1, y - 1, x + radius, y);
+    ctx.quadraticCurveTo(x + 1, y + 1, x, y + radius);
+    ctx.quadraticCurveTo(x - 1, y + 1, x - radius, y);
+    ctx.quadraticCurveTo(x - 1, y - 1, x, y - radius);
+    ctx.fill();
+  }
+
+  function drawEffectAccents(ctx, {w, h}, rows, palette, finish, treatment, featured) {
+    const {rays, stars, dots} = treatmentAccents[treatment];
+    const leftMargin = Math.min(...rows.map(row => row.left));
+    const rightMargin = w - Math.max(...rows.map(row => row.left + row.width));
+    for (const rightSide of [false, true]) {
+      const reach = Math.min(featured ? 94 : 74, (rightSide ? rightMargin : leftMargin) - 5);
+      ctx.save();
+      if (rightSide) {
+        ctx.translate(w, h);
+        ctx.rotate(Math.PI);
+      }
+
+      // Keep the tapered speed lines and stars in the margins of the lettering.
+      const energy = ctx.createLinearGradient(0, 0, reach, 0);
+      energy.addColorStop(0, palette.edge + 'ee');
+      energy.addColorStop(0.45, palette.edge + '85');
+      energy.addColorStop(1, palette.edge + '00');
+      ctx.fillStyle = energy;
+      ctx.beginPath();
+      for (let index = 0; index < rays; index++) {
+        const y = h * (0.14 + 0.62 * index / rays);
+        const length = reach * (0.55 + (index % 3) * 0.2);
+        ctx.moveTo(4 + (index % 2) * 4, y);
+        ctx.lineTo(length, y + h * 0.13);
+        ctx.lineTo(4 + (index % 2) * 4, y + (featured ? 4 : 3));
+        ctx.closePath();
+      }
+      ctx.fill();
+
+      ctx.fillStyle = palette.edge;
+      ctx.globalAlpha = 0.54;
+      for (let index = 0; index < dots; index++) {
+        const x = 10 + index * 7;
+        if (x + 3 > reach) break;
+        const y = h - 10 - (index % 2) * 5;
+        ctx.beginPath();
+        ctx.arc(x, y, 2.4 - index * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = featured ? 1 : 0.88;
+      ctx.shadowColor = palette.edge;
+      ctx.shadowBlur = featured ? 10 : 5;
+      ctx.fillStyle = finish.rim;
+      for (let index = 0; index < stars; index++) {
+        const x = 13 + index * 15;
+        const y = 10 + (index % 2) * h * 0.14;
+        const radius = (featured ? 9 : 7) - index * 2;
+        if (x + radius > reach) break;
+        drawTwinkle(ctx, x, y, radius);
+      }
+      ctx.restore();
     }
   }
 
@@ -402,20 +483,30 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.fillText(icon, x, y);
   }
 
-  function drawLettering(ctx, line, x, y, size, palette, finish, featured) {
-    const ink = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2);
-    ink.addColorStop(0, finish.textLight);
-    ink.addColorStop(0.58, palette.ink);
-    ink.addColorStop(1, palette.ink);
+  function drawLettering(ctx, rows, x, size, palette, finish, featured) {
+    const depth = size * (featured ? 0.045 : 0.03);
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = finish.outline;
-    ctx.lineWidth = featured ? 5 : 2.5;
-    ctx.strokeText(line, x, y);
-    ctx.fillStyle = ink;
-    ctx.shadowColor = palette.shade;
-    ctx.shadowBlur = featured ? finish.blur : 3;
-    ctx.fillText(line, x, y);
+    ctx.shadowColor = palette.edge;
+    ctx.shadowBlur = featured ? finish.blur * 0.8 : 0;
+    ctx.strokeStyle = palette.edge;
+    ctx.lineWidth = size * (featured ? 0.15 : 0.12);
+    for (const {line, y} of rows) ctx.strokeText(line, x, y + depth);
+
     ctx.shadowBlur = 0;
+    ctx.strokeStyle = finish.outline;
+    ctx.lineWidth = size * (featured ? 0.085 : 0.075);
+    for (const {line, y} of rows) ctx.strokeText(line, x, y);
+
+    for (const {line, y} of rows) {
+      const ink = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2);
+      ink.addColorStop(0, finish.textLight);
+      ink.addColorStop(0.28, finish.textLight);
+      ink.addColorStop(0.35, palette.ink);
+      ink.addColorStop(0.67, palette.ink);
+      ink.addColorStop(1, finish.textShade);
+      ctx.fillStyle = ink;
+      ctx.fillText(line, x, y);
+    }
   }
 
   function drawRibbon(ctx, w, h, palette) {
@@ -434,11 +525,14 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = palette.middle;
+    ctx.fillStyle = panelPaint(ctx, h, palette);
     ctx.fillRect(20, 8, w - 40, h - 16);
     ctx.fillStyle = palette.edge;
     ctx.fillRect(20, 8, w - 40, 3);
     ctx.fillRect(20, h - 11, w - 40, 3);
+    ctx.fillStyle = palette.edge + '66';
+    ctx.fillRect(24, 13, w - 48, 2);
+    ctx.fillRect(24, h - 15, w - 48, 2);
   }
 
   function drawSpeech(ctx, w, h, palette) {
@@ -456,7 +550,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.lineTo(16, 34);
     ctx.quadraticCurveTo(16, 7, 42, 7);
     ctx.closePath();
-    ctx.fillStyle = palette.middle;
+    ctx.fillStyle = panelPaint(ctx, h, palette);
     ctx.strokeStyle = palette.edge;
     ctx.lineWidth = 3;
     ctx.fill();
@@ -480,7 +574,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.lineTo(left, center + notch);
     ctx.arc(left, center, notch, Math.PI / 2, -Math.PI / 2, true);
     ctx.closePath();
-    ctx.fillStyle = palette.middle;
+    ctx.fillStyle = panelPaint(ctx, h, palette);
     ctx.strokeStyle = palette.edge;
     ctx.lineWidth = 3;
     ctx.fill();
@@ -501,10 +595,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const right = w - 12;
     const bottom = h - 5;
     const fold = 16;
-    const paper = ctx.createLinearGradient(0, 8, 0, bottom);
-    paper.addColorStop(0, palette.top);
-    paper.addColorStop(1, palette.middle);
-    ctx.fillStyle = paper;
+    ctx.fillStyle = panelPaint(ctx, h, palette);
     ctx.beginPath();
     ctx.moveTo(12, 8);
     ctx.lineTo(right, 8);
@@ -563,11 +654,15 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         drawMemo(ctx, w, h, palette);
         break;
       case 'marker': {
-        const stripe = size * 0.94;
-        ctx.fillStyle = palette.middle;
+        const stripe = size;
         ctx.strokeStyle = palette.edge;
         ctx.lineWidth = featured ? 4 : 2;
         for (const {left, width, y} of rows) {
+          const paint = ctx.createLinearGradient(0, y - stripe / 2, 0, y + stripe / 2);
+          paint.addColorStop(0, palette.top);
+          paint.addColorStop(0.42, palette.middle);
+          paint.addColorStop(1, palette.bottom);
+          ctx.fillStyle = paint;
           ctx.beginPath();
           ctx.roundRect(left - 8, y - stripe / 2, width + 16, stripe, 7);
           ctx.fill();
@@ -579,6 +674,8 @@ const {hasRadioBackground, createRadioBackground} = (() => {
         drawWash(ctx, w, h, palette.bottom);
         ctx.fillStyle = palette.edge;
         ctx.fillRect(pad - 13, h * 0.19, featured ? 7 : 5, h * 0.62);
+        ctx.fillStyle = palette.edge + '66';
+        ctx.fillRect(pad - 18, h * 0.29, 2, h * 0.42);
         break;
       case 'direct':
         drawWash(ctx, w, h, palette.bottom);
@@ -652,15 +749,14 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       return {line, y, width, left: textX - inset};
     });
     drawTreatment(ctx, treatment, design.frame, block, palette, rows, size, pad, featured);
+    drawEffectAccents(ctx, block, rows, palette, finish, treatment, featured);
 
     const badge = treatment === 'sign';
     drawIcon(ctx, icon, pad + iconSize / 2, h / 2, iconSize, palette, finish, badge);
     if (endIcon) drawIcon(ctx, endIcon, w - pad - iconSize / 2, h / 2, iconSize, palette, finish, badge);
     ctx.font = font;
     ctx.textAlign = align;
-    for (const {line, y} of rows) {
-      drawLettering(ctx, line, textX, y, size, palette, finish, featured);
-    }
+    drawLettering(ctx, rows, textX, size, palette, finish, featured);
     ctx.restore();
   }
 
