@@ -75,9 +75,16 @@ dialog img {display:block;width:100%;max-height:56vh;object-fit:contain}
 #icon-reroll[aria-busy="true"] {cursor:wait}
 #icon-locks,#icon-presets {margin-top:8px;border-top:1px solid #555970}
 #icon-save-preset {width:100%;margin-bottom:8px}
-#icon-preset-list:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-#icon-preset-choice {width:100%;min-width:0;min-height:48px;padding:6px;border:1px solid #a9a1bc;border-radius:9px;background:#fff;color:#171326;font:14px system-ui}
-#icon-load-preset {padding:0 10px}
+#icon-preset-list:not([hidden]) {display:grid;gap:8px}
+#icon-presets label {display:block;margin:4px 0;color:#f8f7ff}
+#icon-presets input,#icon-preset-choice {width:100%;min-width:0;min-height:48px;padding:6px 8px;border:1px solid #a9a1bc;border-radius:9px;background:#fff;color:#171326;font:16px system-ui}
+#icon-presets input {margin-bottom:8px}
+.preset-list-actions,.preset-editor-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.preset-editor-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+#icon-preset-rename-form,#icon-preset-delete-panel {margin-top:12px;padding:8px;border:1px solid #555970;border-radius:9px}
+#icon-delete-preset {background:#373c53;color:#ffe8ed}
+#icon-confirm-delete-preset {background:#f1c5ce;color:#451822}
+#icon-preset-delete-summary {overflow-wrap:anywhere;margin:0 0 8px}
 #icon-presets button[aria-disabled="true"] {opacity:.65;cursor:not-allowed}
 #icon-preset-message:empty {display:none}
 #icon-lock-fields {margin:0;padding:0;border:0;min-inline-size:0}
@@ -121,10 +128,33 @@ dialog [hidden] {display:none}
   </div>
   <details id="icon-presets" hidden>
     <summary>組み合わせを保存・呼び出し</summary>
-    <button id="icon-save-preset" type="button">今の組み合わせを保存</button>
+    <form id="icon-preset-create">
+      <label for="icon-preset-name">組み合わせ名（任意）</label>
+      <input id="icon-preset-name" type="text" autocomplete="off">
+      <button id="icon-save-preset" type="submit">今の組み合わせを保存</button>
+    </form>
     <div id="icon-preset-list" hidden>
       <select id="icon-preset-choice" aria-label="保存した組み合わせ"></select>
-      <button id="icon-load-preset" type="button">呼び出す</button>
+      <div class="preset-list-actions">
+        <button id="icon-load-preset" type="button">呼び出す</button>
+        <button id="icon-rename-preset" type="button">名前を変更</button>
+        <button id="icon-delete-preset" type="button">削除</button>
+      </div>
+    </div>
+    <form id="icon-preset-rename-form" hidden>
+      <label for="icon-preset-new-name">新しい名前</label>
+      <input id="icon-preset-new-name" type="text" autocomplete="off">
+      <div class="preset-editor-actions">
+        <button id="icon-confirm-rename-preset" type="submit">名前を保存</button>
+        <button id="icon-cancel-rename-preset" type="button">キャンセル</button>
+      </div>
+    </form>
+    <div id="icon-preset-delete-panel" role="group" aria-labelledby="icon-preset-delete-summary" hidden>
+      <p id="icon-preset-delete-summary"></p>
+      <div class="preset-editor-actions">
+        <button id="icon-confirm-delete-preset" type="button">削除する</button>
+        <button id="icon-cancel-delete-preset" type="button">キャンセル</button>
+      </div>
     </div>
     <p id="icon-preset-message" class="note" role="status"></p>
   </details>
@@ -155,7 +185,7 @@ dialog [hidden] {display:none}
     </div>
   </form>
 </dialog>
-<script src="./radio-background.js?v=13"></script>
+<script src="./radio-background.js?v=14"></script>
 <script>
 const entries = [
   ["ハンマーひより","靴の修理を勉強中のひよりです。初めての接客で「ほつれは二センチまで直せます」を「二メートルまで」と言い間違えました。師匠がすぐに「靴は片方ずつお持ちください」。🥾\n\n測るときの小ワザ。定規の端が欠けていたら、1センチの目盛りから測れます。縫い目の端が3センチの位置なら、3から1を引いて2センチ。二メートルの仕事は、まだ受け付けていません。🔨","修理前のぴかぴか","靴の修理を勉強しているひよりの部屋です。長く履いた一足や、残しておきたい傷の話を聞かせてください。二センチのほつれを「二メートル」と言い間違えた話も、たまに出ます。","思い出の靴を一足教えてもらい、名前入りの修理札風イラストにします。"],
@@ -469,9 +499,20 @@ const iconDownload = document.getElementById('icon-download');
 const iconReroll = document.getElementById('icon-reroll');
 const iconPresets = document.getElementById('icon-presets');
 const iconSavePreset = document.getElementById('icon-save-preset');
+const iconPresetCreate = document.getElementById('icon-preset-create');
+const iconPresetName = document.getElementById('icon-preset-name');
 const iconPresetList = document.getElementById('icon-preset-list');
 const iconPresetChoice = document.getElementById('icon-preset-choice');
 const iconLoadPreset = document.getElementById('icon-load-preset');
+const iconRenamePreset = document.getElementById('icon-rename-preset');
+const iconDeletePreset = document.getElementById('icon-delete-preset');
+const iconPresetRenameForm = document.getElementById('icon-preset-rename-form');
+const iconPresetNewName = document.getElementById('icon-preset-new-name');
+const iconConfirmRename = document.getElementById('icon-confirm-rename-preset');
+const iconPresetDeletePanel = document.getElementById('icon-preset-delete-panel');
+const iconPresetDeleteSummary = document.getElementById('icon-preset-delete-summary');
+const iconConfirmDelete = document.getElementById('icon-confirm-delete-preset');
+const iconCancelDelete = document.getElementById('icon-cancel-delete-preset');
 const iconPresetMessage = document.getElementById('icon-preset-message');
 const iconLocks = document.getElementById('icon-locks');
 const iconLockFields = document.getElementById('icon-lock-fields');
@@ -483,6 +524,8 @@ let imageRequest = 0;
 let previewObjectUrl;
 let saveIconLock;
 let iconPresetState;
+let iconPresetEntries = [];
+let presetEditTarget;
 
 function updateRerollAvailability() {
   const allFixed = iconLockFields.childElementCount > 0 && !iconLockFields.querySelector('input:not(:checked)');
@@ -502,34 +545,110 @@ iconLockFields.addEventListener('change', event => {
 
 function updatePresetControls() {
   const busy = iconLockFields.disabled;
-  const alreadySaved = Array.from(iconPresetChoice.options).some(option => option.value === iconPresetState?.id);
-  iconSavePreset.setAttribute('aria-disabled', String(busy || alreadySaved));
+  const editing = Boolean(presetEditTarget);
+  const selected = Boolean(iconPresetChoice.value);
+  const alreadySaved = iconPresetEntries.some(entry => entry.id === iconPresetState?.id);
+  iconSavePreset.setAttribute('aria-disabled', String(busy || editing || alreadySaved));
   iconSavePreset.textContent = alreadySaved ? '保存済み' : '今の組み合わせを保存';
+  iconPresetName.disabled = busy || editing || alreadySaved;
   iconPresetChoice.disabled = busy;
-  iconLoadPreset.setAttribute('aria-disabled', String(busy || !iconPresetChoice.value || iconPresetChoice.value === iconPresetState?.id));
+  iconLoadPreset.setAttribute('aria-disabled', String(busy || editing || !selected || iconPresetChoice.value === iconPresetState?.id));
+  iconRenamePreset.setAttribute('aria-disabled', String(busy || editing || !selected || !iconPresetState?.rename));
+  iconDeletePreset.setAttribute('aria-disabled', String(busy || editing || !selected || !iconPresetState?.remove));
+  iconPresetNewName.disabled = iconConfirmRename.disabled = iconConfirmDelete.disabled = busy;
+}
+
+function closePresetEditor() {
+  presetEditTarget = undefined;
+  iconPresetRenameForm.hidden = iconPresetDeletePanel.hidden = true;
 }
 
 function showIconPresets(state, preferred = iconPresetChoice.value) {
   iconPresetState = state;
   const saved = state.list();
+  iconPresetEntries = saved;
   iconPresetChoice.replaceChildren(new Option('保存した組み合わせを選ぶ', ''),
-    ...saved.map(preset => new Option(preset.label, preset.id)));
+    ...saved.map(preset => new Option(preset.name || preset.label, preset.id)));
   const selection = saved.find(preset => preset.id === preferred) ?? saved.find(preset => preset.id === state.id);
   iconPresetChoice.value = selection?.id ?? '';
+  if (presetEditTarget && presetEditTarget !== selection?.id) closePresetEditor();
   iconPresetList.hidden = saved.length === 0;
   iconPresets.hidden = false;
   updatePresetControls();
 }
 
-iconPresetChoice.addEventListener('change', updatePresetControls);
-iconSavePreset.addEventListener('click', () => {
+iconPresetChoice.addEventListener('change', () => {
+  closePresetEditor();
+  iconPresetMessage.textContent = '';
+  updatePresetControls();
+});
+iconPresetCreate.addEventListener('submit', event => {
+  event.preventDefault();
   if (!iconDialog.open || !iconPresetState || iconSavePreset.getAttribute('aria-disabled') === 'true') return;
-  if (iconPresetState.save()) {
+  const result = iconPresetState.save(iconPresetName.value);
+  if (result) {
+    iconPresetName.value = '';
     showIconPresets(iconPresetState, iconPresetState.id);
-    iconPresetMessage.textContent = '組み合わせを保存しました。';
+    iconPresetMessage.textContent = result === 'exists' ? 'この組み合わせはすでに保存されています。'
+      : '組み合わせを保存しました。';
   } else {
     iconPresetMessage.textContent = 'ブラウザーに組み合わせを保存できませんでした。';
   }
+});
+
+iconRenamePreset.addEventListener('click', () => {
+  if (iconRenamePreset.getAttribute('aria-disabled') === 'true') return;
+  const selected = iconPresetEntries.find(entry => entry.id === iconPresetChoice.value);
+  if (!selected) return;
+  presetEditTarget = selected.id;
+  iconPresetNewName.value = selected.name || '';
+  iconPresetRenameForm.hidden = false;
+  iconPresetMessage.textContent = '';
+  updatePresetControls();
+  iconPresetNewName.focus();
+});
+
+iconPresetRenameForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!iconDialog.open || iconLockFields.disabled || !presetEditTarget || iconPresetRenameForm.hidden) return;
+  const target = presetEditTarget;
+  const saved = iconPresetState.rename(target, iconPresetNewName.value);
+  if (saved) closePresetEditor();
+  showIconPresets(iconPresetState, target);
+  iconPresetMessage.textContent = saved ? '組み合わせの名前を変更しました。' : '組み合わせの名前を変更できませんでした。';
+  if (saved) iconPresetChoice.focus();
+});
+
+iconDeletePreset.addEventListener('click', () => {
+  if (iconDeletePreset.getAttribute('aria-disabled') === 'true') return;
+  const selected = iconPresetEntries.find(entry => entry.id === iconPresetChoice.value);
+  if (!selected) return;
+  presetEditTarget = selected.id;
+  iconPresetDeleteSummary.textContent = `「${selected.name || selected.label}」を一覧から削除しますか？`;
+  iconPresetDeletePanel.hidden = false;
+  iconPresetMessage.textContent = '';
+  updatePresetControls();
+  iconCancelDelete.focus();
+});
+
+iconConfirmDelete.addEventListener('click', () => {
+  if (!iconDialog.open || iconLockFields.disabled || !presetEditTarget || iconPresetDeletePanel.hidden) return;
+  const removed = iconPresetState.remove(presetEditTarget);
+  if (removed) closePresetEditor();
+  showIconPresets(iconPresetState);
+  iconPresetMessage.textContent = removed ? '組み合わせを一覧から削除しました。' : '組み合わせを削除できませんでした。';
+  if (removed) (iconPresetList.hidden ? iconPresetName : iconPresetChoice).focus();
+});
+
+document.getElementById('icon-cancel-rename-preset').addEventListener('click', () => {
+  closePresetEditor();
+  updatePresetControls();
+  iconRenamePreset.focus();
+});
+iconCancelDelete.addEventListener('click', () => {
+  closePresetEditor();
+  updatePresetControls();
+  iconDeletePreset.focus();
 });
 
 function showIconLocks(captions) {
@@ -571,9 +690,12 @@ function clearImagePreview() {
   iconDownload.removeAttribute('href');
   iconPresets.hidden = true;
   iconPresets.open = false;
+  iconPresetName.value = '';
   iconPresetChoice.replaceChildren();
   iconPresetMessage.textContent = '';
   iconPresetState = undefined;
+  iconPresetEntries = [];
+  closePresetEditor();
   iconLocks.hidden = true;
   iconLocks.open = false;
   iconLockFields.replaceChildren();
