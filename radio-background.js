@@ -14,149 +14,47 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   // Registration numbers also identify artwork when a display name is edited.
   const designs = new Map([
     [161, {
-      tile: 0, base: '#102341', ink: '#f3f8ff', accent: '#a4e6ff', font: 'sans-serif', effect: 'waves',
-      order: [3, 4, 2, 0, 1], align: 'center', top: 376, gap: 18, shape: 'round',
+      base: '#102341', ink: '#f3f8ff', accent: '#a4e6ff', font: 'sans-serif', effect: 'waves',
+      order: [3, 4, 2, 0, 1], align: 'center', top: 344, gap: 18, shape: 'round',
       headline: 60, short: 53, long: 49, emoji: '🌙', emojiX: 540,
-      sign: {x: 150, y: 164, width: 780, height: 152, radius: 20, size: 91, font: 'serif',
+      sign: {x: 150, y: 153, width: 780, height: 146, radius: 20, size: 91, font: 'serif',
         top: '#233f60', bottom: '#0b1c31', edge: '#e6bf77', ink: '#fff1c5', glow: '#dba145'}
     }],
     [162, {
-      tile: 1, base: '#e1efe6', ink: '#163b31', accent: '#23725c', font: 'serif', effect: 'folds',
-      order: [1, 0, 2, 3, 4], align: 'center', top: 377, gap: 17, shape: 'pills',
+      base: '#e1efe6', ink: '#163b31', accent: '#23725c', font: 'serif', effect: 'folds',
+      order: [1, 0, 2, 3, 4], align: 'center', top: 344, gap: 14, shape: 'pills',
       headline: 64, short: 55, long: 52, emoji: '🍡  🍵  🌸', emojiX: 540,
-      sign: {x: 143, y: 181, width: 794, height: 135, radius: 68, size: 84, font: 'serif',
+      sign: {x: 143, y: 165, width: 794, height: 134, radius: 68, size: 84, font: 'serif',
         top: '#fff9eb', bottom: '#f4dfdc', edge: '#a56668', ink: '#753b43', glow: '#fff7eb'}
     }],
     [163, {
-      tile: 8, base: '#f8d8b7', ink: '#452113', accent: '#9c341e', font: 'sans-serif', effect: 'bars',
-      order: [4, 3, 1, 0, 2], align: 'left', top: 399, gap: 14, shape: 'border',
+      base: '#f8d8b7', ink: '#452113', accent: '#9c341e', font: 'sans-serif', effect: 'bars',
+      order: [4, 3, 1, 0, 2], align: 'left', top: 353, gap: 14, shape: 'border',
       headline: 55, short: 58, long: 48, emoji: '',
-      sign: {x: 104, y: 164, width: 854, height: 159, radius: 5, size: 98, font: 'sans-serif',
+      sign: {x: 104, y: 154, width: 854, height: 154, radius: 5, size: 98, font: 'sans-serif',
         top: '#68291d', bottom: '#341d1a', edge: '#ffb45c', ink: '#fff7da', glow: '#f7792d'}
     }],
     [164, {
-      tile: 3, base: '#281044', ink: '#fff3fd', accent: '#ffadec', font: 'monospace', effect: 'pixels',
-      order: [0, 1, 3, 4, 2], align: 'right', top: 383, gap: 19, shape: 'cards',
+      base: '#281044', ink: '#fff3fd', accent: '#ffadec', font: 'monospace', effect: 'pixels',
+      order: [0, 1, 3, 4, 2], align: 'right', top: 346, gap: 14, shape: 'cards',
       headline: 77, short: 49, long: 49, emoji: '🎧  ⚡', emojiX: 800,
-      sign: {x: 132, y: 166, width: 804, height: 148, radius: 13, size: 93, font: 'monospace',
+      sign: {x: 132, y: 150, width: 804, height: 150, radius: 13, size: 93, font: 'monospace',
         top: '#3b1b5e', bottom: '#130d2b', edge: '#57f5ed', ink: '#fff1fc', glow: '#e964f8'}
     }]
   ]);
 
-  // Keep the same artwork for a registration number even when the list is sorted or edited.
-  const randomFor = number => {
-    let state = Math.imul(number, 0x9e3779b1);
-    return () => {
-      state ^= state << 13;
-      state ^= state >>> 17;
-      state ^= state << 5;
-      return (state >>> 0) / 0x100000000;
-    };
-  };
+  const artwork = new Map();
 
-  let textures;
-  function loadTextures() {
-    if (textures) return textures;
-    const image = new Image();
-    image.src = './radio-textures.webp';
-    textures = image.decode().then(() => image, () => {
-      textures = undefined;
-      return null;
-    });
-    return textures;
-  }
-
-  function drawBackdrop(ctx, theme, image, random) {
-    ctx.fillStyle = theme.base;
-    ctx.fillRect(0, 0, width, height);
-    if (image) {
-      const tile = image.naturalWidth / 3;
-      ctx.globalAlpha = 0.72;
-      ctx.drawImage(image, (theme.tile % 3) * tile + 4, Math.floor(theme.tile / 3) * tile + 4,
-        tile - 8, tile - 8, 0, 0, width, height);
-      ctx.globalAlpha = 1;
+  function loadArtwork(id) {
+    if (!artwork.has(id)) {
+      const image = new Image();
+      image.src = './radio-art/' + id + '.webp';
+      artwork.set(id, image.decode().then(() => image).catch(error => {
+        artwork.delete(id);
+        throw error;
+      }));
     }
-    const shade = ctx.createLinearGradient(0, 0, 0, height);
-    shade.addColorStop(0, theme.base + '22');
-    shade.addColorStop(0.55, theme.base + '8c');
-    shade.addColorStop(1, theme.base + 'db');
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, width, height);
-    ctx.save();
-    ctx.strokeStyle = ctx.fillStyle = theme.accent;
-    ctx.lineWidth = 3;
-    ctx.globalAlpha = 0.32;
-    switch (theme.effect) {
-      case 'waves':
-        for (let wave = 0; wave < 12; wave++) {
-          const y = 1280 + wave * 43;
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.bezierCurveTo(290, y - 150, 670, y + 110, width, y - 65);
-          ctx.stroke();
-        }
-        ctx.fillStyle = theme.sign.edge;
-        for (let star = 0; star < 24; star++) {
-          const x = 65 + random() * 950;
-          const y = 1280 + random() * 555;
-          const r = 2 + random() * 5;
-          ctx.fillRect(x - r, y - 1, r * 2, 2);
-          ctx.fillRect(x - 1, y - r, 2, r * 2);
-        }
-        break;
-      case 'folds':
-        for (let fold = 0; fold < 6; fold++) {
-          const x = fold * 230 - 260;
-          ctx.beginPath();
-          ctx.moveTo(x, 1470);
-          ctx.lineTo(x + 430, height);
-          ctx.lineTo(x - 110, height);
-          ctx.fill();
-        }
-        ctx.fillStyle = theme.sign.edge;
-        for (let petal = 0; petal < 15; petal++) {
-          const x = 80 + random() * 920;
-          const y = 1250 + random() * 575;
-          ctx.beginPath();
-          ctx.ellipse(x, y, 8, 21, random() * Math.PI, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        break;
-      case 'pixels':
-        for (let dot = 0; dot < 48; dot++) {
-          const size = 3 + random() * 15;
-          const y = 1320 + random() * 560;
-          const x = random() * width;
-          ctx.fillRect(Math.round(x / 24) * 24, Math.round(y / 24) * 24, size, size);
-        }
-        ctx.strokeStyle = theme.sign.edge;
-        for (let signal = 0; signal < 5; signal++) {
-          const offset = signal * 65;
-          ctx.beginPath();
-          ctx.moveTo(550 + offset, 1800);
-          ctx.lineTo(890 + offset, 1460);
-          ctx.lineTo(width, 1460);
-          ctx.stroke();
-        }
-        break;
-      case 'bars':
-        for (let bar = 0; bar < 37; bar++) {
-          const level = 28 + random() * 280;
-          ctx.fillRect(103 + bar * 24, 1520 - level / 2, 11, level);
-        }
-        for (let stripe = 0; stripe < 5; stripe++) {
-          const x = 90 + 65 * stripe;
-          ctx.beginPath();
-          ctx.moveTo(x, 1760);
-          ctx.lineTo(x + 90, 1670);
-          ctx.lineTo(x + 122, 1670);
-          ctx.lineTo(x + 32, 1760);
-          ctx.closePath();
-          ctx.fill();
-        }
-        break;
-    }
-    ctx.restore();
+    return artwork.get(id);
   }
 
   function drawSign(ctx, {sign, effect}) {
@@ -264,7 +162,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const left = 118;
     const panelWidth = width - left * 2;
     const x = align === 'center' ? width / 2 : align === 'right' ? width - left - 42 : left + 42;
-    const blockHeights = order.map(key => messages[key].length === 1 ? 102 : 158);
+    const blockHeights = order.map(key => messages[key].length === 1 ? 91 : 133);
     const bottom = top + blockHeights.reduce((sum, size) => sum + size, 0) + gap * (order.length - 1);
 
     const canvas = document.createElement('canvas');
@@ -272,14 +170,14 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     canvas.height = height;
     const ctx = canvas.getContext('2d', {alpha:false});
     if (!ctx) throw new Error('Canvas unavailable');
-    const image = await loadTextures();
-    drawBackdrop(ctx, design, image, randomFor(id));
+    const image = await loadArtwork(id);
+    ctx.drawImage(image, 0, 0, width, height);
     drawSign(ctx, design);
 
     const separateCards = shape === 'cards' || shape === 'pills';
     const panel = ctx.createLinearGradient(left, top, width - left, bottom);
-    panel.addColorStop(0, design.base + 'fb');
-    panel.addColorStop(1, design.base + 'eb');
+    panel.addColorStop(0, design.base + 'fa');
+    panel.addColorStop(1, design.base + 'ee');
     ctx.fillStyle = panel;
     ctx.strokeStyle = design.accent + '8c';
     ctx.lineWidth = 3;
@@ -290,7 +188,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       ctx.stroke();
     }
     if (emoji) {
-      const y = bottom + 52;
+      const y = bottom + 42;
       ctx.beginPath();
       ctx.roundRect(emojiX - 122, y - 33, 244, 66, 33);
       ctx.fill();
@@ -315,7 +213,7 @@ const {hasRadioBackground, createRadioBackground} = (() => {
       const lines = messages[key];
       const featured = index === 0;
       const size = featured ? design.headline : lines.length === 1 ? design.short : design.long;
-      const lineGap = size + 9;
+      const lineGap = size + 6;
       for (const [lineIndex, line] of lines.entries()) {
         const baseline = y + blockHeight / 2 + (lineIndex - (lines.length - 1) / 2) * lineGap;
         drawText(ctx, line, x, baseline, {
