@@ -81,6 +81,22 @@ const {hasRadioBackground, createRadioBackground} = (() => {
   ]);
 
   const artwork = new Map();
+  const shownTreatments = new Map();
+  const treatments = ['sign', 'ribbon', 'speech', 'marker', 'rail', 'direct'];
+
+  function chooseTreatments(count, previous) {
+    // There are three enclosed and three open styles, so four unique picks
+    // always include both kinds.
+    const available = [...treatments];
+    const choices = Array.from({length: count}, () => {
+      const index = Math.floor(Math.random() * available.length);
+      return available.splice(index, 1)[0];
+    });
+    if (previous && choices.every((choice, index) => choice === previous[index])) {
+      choices[count - 1] = available[0];
+    }
+    return choices;
+  }
 
   function loadArtwork(id) {
     if (!artwork.has(id)) {
@@ -219,18 +235,20 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     }
   }
 
-  function drawIcon(ctx, icon, x, y, size, palette, finish) {
+  function drawIcon(ctx, icon, x, y, size, palette, finish, badge) {
     const radius = size / 2 + 5;
-    const material = ctx.createRadialGradient(x - radius / 3, y - radius / 3, 0, x, y, radius);
-    material.addColorStop(0, palette.top);
-    material.addColorStop(1, finish.iconBase);
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = material;
-    ctx.fill();
-    ctx.strokeStyle = palette.edge;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    if (badge) {
+      const material = ctx.createRadialGradient(x - radius / 3, y - radius / 3, 0, x, y, radius);
+      material.addColorStop(0, palette.top);
+      material.addColorStop(1, finish.iconBase);
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = material;
+      ctx.fill();
+      ctx.strokeStyle = palette.edge;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
     ctx.textAlign = 'center';
     ctx.font = `${size}px ${emojiFont}`;
     ctx.fillStyle = palette.ink;
@@ -253,7 +271,101 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.shadowBlur = 0;
   }
 
-  function drawBlock(ctx, design, block) {
+  function drawRibbon(ctx, w, h, palette) {
+    const center = h / 2;
+    const edge = ctx.createLinearGradient(0, 0, 0, h);
+    edge.addColorStop(0, palette.edge);
+    edge.addColorStop(1, palette.bottom);
+    ctx.fillStyle = edge;
+    ctx.beginPath();
+    ctx.moveTo(4, 19);
+    ctx.lineTo(w - 4, 19);
+    ctx.lineTo(w - 17, center);
+    ctx.lineTo(w - 4, h - 19);
+    ctx.lineTo(4, h - 19);
+    ctx.lineTo(17, center);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = palette.middle;
+    ctx.fillRect(20, 8, w - 40, h - 16);
+    ctx.fillStyle = palette.edge;
+    ctx.fillRect(20, 8, w - 40, 3);
+    ctx.fillRect(20, h - 11, w - 40, 3);
+  }
+
+  function drawSpeech(ctx, w, h, palette) {
+    const lower = h - 7;
+    ctx.beginPath();
+    ctx.moveTo(42, 7);
+    ctx.lineTo(w - 36, 7);
+    ctx.quadraticCurveTo(w - 7, 7, w - 7, 36);
+    ctx.lineTo(w - 7, lower - 26);
+    ctx.quadraticCurveTo(w - 7, lower, w - 36, lower);
+    ctx.lineTo(43, lower);
+    ctx.quadraticCurveTo(22, lower, 16, lower - 17);
+    ctx.lineTo(5, lower - 13);
+    ctx.lineTo(16, lower - 34);
+    ctx.lineTo(16, 34);
+    ctx.quadraticCurveTo(16, 7, 42, 7);
+    ctx.closePath();
+    ctx.fillStyle = palette.middle;
+    ctx.strokeStyle = palette.edge;
+    ctx.lineWidth = 3;
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawWash(ctx, w, h, color) {
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.scale(w / 2, h / 2);
+    const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.12);
+    shade.addColorStop(0, color + 'f5');
+    shade.addColorStop(0.7, color + 'e9');
+    shade.addColorStop(1, color + '00');
+    ctx.fillStyle = shade;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+
+  function drawTreatment(ctx, treatment, frame, block, palette, rows, size, pad, featured) {
+    const {w, h} = block;
+    switch (treatment) {
+      case 'sign':
+        drawFrame(ctx, frame, block, palette, featured);
+        break;
+      case 'ribbon':
+        drawRibbon(ctx, w, h, palette);
+        break;
+      case 'speech':
+        drawSpeech(ctx, w, h, palette);
+        break;
+      case 'marker': {
+        const stripe = size * 0.94;
+        ctx.fillStyle = palette.middle;
+        ctx.strokeStyle = palette.edge;
+        ctx.lineWidth = featured ? 4 : 2;
+        for (const {left, width, y} of rows) {
+          ctx.beginPath();
+          ctx.roundRect(left - 8, y - stripe / 2, width + 16, stripe, 7);
+          ctx.fill();
+          ctx.stroke();
+        }
+        break;
+      }
+      case 'rail':
+        drawWash(ctx, w, h, palette.bottom);
+        ctx.fillStyle = palette.edge;
+        ctx.fillRect(pad - 13, h * 0.19, featured ? 7 : 5, h * 0.62);
+        break;
+      case 'direct':
+        drawWash(ctx, w, h, palette.bottom);
+        break;
+    }
+  }
+
+  function drawBlock(ctx, design, block, treatment) {
     const {x, y, w, h, icon, endIcon, title: featured = false, tilt = 0, edge} = block;
     const colors = featured ? design.title : design.palette;
     const palette = edge ? {...colors, edge} : colors;
@@ -263,7 +375,9 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     ctx.translate(x + w / 2, y + h / 2);
     ctx.rotate(tilt * Math.PI / 180);
     ctx.translate(-w / 2, -h / 2);
-    drawFrame(ctx, design.frame, block, palette, featured);
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.clip();
 
     const iconSize = featured ? Math.min(58, h * 0.4) : 38;
     const pad = design.frame === 'sticker' ? 42 : 34;
@@ -272,25 +386,35 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     const align = featured && design.frame === 'neon' ? 'center' : design.align;
     const textX = align === 'left' ? left : align === 'right' ? right : (left + right) / 2;
     ctx.textBaseline = 'middle';
-    drawIcon(ctx, icon, pad + iconSize / 2, h / 2, iconSize, palette, finish);
-    if (endIcon) drawIcon(ctx, endIcon, w - pad - iconSize / 2, h / 2, iconSize, palette, finish);
 
     const weight = featured ? 900 : 700;
     ctx.font = `${weight} ${block.size}px ${design.font}`;
     const maxWidth = Math.max(...lines.map(line => ctx.measureText(line).width));
     const size = Math.floor(Math.min(block.size, block.size * (right - left - 5) / maxWidth, (h - 27) / (lines.length * 1.08)));
-    ctx.font = `${weight} ${size}px ${design.font}`;
+    const font = `${weight} ${size}px ${design.font}`;
+    ctx.font = font;
+    const rows = lines.map((line, index) => {
+      const width = ctx.measureText(line).width;
+      const inset = align === 'left' ? 0 : align === 'right' ? width : width / 2;
+      const y = h / 2 + (index - (lines.length - 1) / 2) * size * 1.08;
+      return {line, y, width, left: textX - inset};
+    });
+    drawTreatment(ctx, treatment, design.frame, block, palette, rows, size, pad, featured);
+
+    const badge = treatment === 'sign';
+    drawIcon(ctx, icon, pad + iconSize / 2, h / 2, iconSize, palette, finish, badge);
+    if (endIcon) drawIcon(ctx, endIcon, w - pad - iconSize / 2, h / 2, iconSize, palette, finish, badge);
+    ctx.font = font;
     ctx.textAlign = align;
-    for (const [index, line] of lines.entries()) {
-      const offset = (index - (lines.length - 1) / 2) * size * 1.08;
-      drawLettering(ctx, line, textX, h / 2 + offset, size, palette, finish, featured);
+    for (const {line, y} of rows) {
+      drawLettering(ctx, line, textX, y, size, palette, finish, featured);
     }
     ctx.restore();
   }
 
   const hasRadioBackground = number => designs.has(Number(number));
 
-  async function createRadioBackground(number) {
+  async function createRadioBackground(number, receiveOnShown) {
     const id = Number(number);
     const design = designs.get(id);
     if (!design) throw new Error('Radio background unavailable');
@@ -302,11 +426,14 @@ const {hasRadioBackground, createRadioBackground} = (() => {
     if (!ctx) throw new Error('Canvas unavailable');
     const image = await loadArtwork(id);
     ctx.drawImage(image, 0, 0, width, height);
-    for (const block of design.blocks) drawBlock(ctx, design, block);
+    const choices = chooseTreatments(design.blocks.length, shownTreatments.get(id));
+    for (const [index, block] of design.blocks.entries()) drawBlock(ctx, design, block, choices[index]);
 
-    return new Promise((resolve, reject) => {
-      canvas.toBlob(blob => blob ? resolve(URL.createObjectURL(blob)) : reject(new Error('PNG unavailable')), 'image/png');
+    const png = await new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png');
     });
+    receiveOnShown?.(() => shownTreatments.set(id, choices));
+    return URL.createObjectURL(png);
   }
 
   return {hasRadioBackground, createRadioBackground};
